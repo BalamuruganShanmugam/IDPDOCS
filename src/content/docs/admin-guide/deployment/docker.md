@@ -56,7 +56,7 @@ Both containers must be on the same Docker network. `BOLDIDP_API_UPSTREAM` is th
 
 ## Run only the server image
 
-You can skip Step 3 and use your own UI, or only the API. For a first try with a sample page, follow the [server quick start](../../build-your-ui/quick-start).
+You can skip Step 3 and use your own UI, or only the API. For a first try with a sample page, [run the sample app](../../build-your-ui/quick-start).
 
 1. Start the server as in Step 2. Set `App__PublicUrl` to the address of your own UI.
 2. Connect your UI to the server. See [Connect your UI](../../build-your-ui/connect-your-ui).

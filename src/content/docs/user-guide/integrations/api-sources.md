@@ -7,7 +7,7 @@ description: "Give one of your applications its own HTTPS endpoint and credentia
 
 An API source is an endpoint for one sending system, such as your ERP. It has its own API key, optional HMAC signing and limits. Documents it receives show source **API**.
 
-This page covers the screens. Developers who write the sending code should read [API source endpoints](../../api/api-source-endpoints) in the API Integration Guide.
+This page covers the screens. Developers who write the sending code should read [API source endpoints](../../api/api-source-endpoints) in the Developer Guide.
 
 ## Create an API source
 

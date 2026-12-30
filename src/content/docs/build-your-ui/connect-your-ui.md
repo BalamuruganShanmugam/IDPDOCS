@@ -11,8 +11,8 @@ You will connect your own web pages to the Bold IDP server. When you finish, a p
 
 ## Before you start
 
-- A running Bold IDP server. The [Quick start](./quick-start) gives you one, or see [Deploy with Docker](../admin-guide/deployment/docker).
-- If you use the server from the Quick start, open its port to your computer. In the sample's `compose.yaml`, add the last two lines under `server`, then run `docker compose up` again:
+- A running Bold IDP server. The [sample app](./quick-start) gives you one, or see [Deploy with Docker](../admin-guide/deployment/docker).
+- If you use the server from the sample app, open its port to your computer. In the sample's `compose.yaml`, add the last two lines under `server`, then run `docker compose up` again:
 
   ```yaml
   services:
@@ -52,7 +52,7 @@ The server uses this address for:
 - the website that may call it from a browser;
 - the addresses it shows for API sources, and the return address for mailbox sign-in.
 
-In the Quick start sample, this setting is in `compose.yaml`. Restart the server after you change it.
+In the sample app, this setting is in `compose.yaml`. Restart the server after you change it.
 
 ## Step 3: Connect
 

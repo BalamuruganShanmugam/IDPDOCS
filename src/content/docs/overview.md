@@ -35,7 +35,7 @@ Capture → OCR → Classification → Extraction → Validation → Review → 
 | **Web upload** | Occasional documents, testing a schema | Documents › Upload |
 | **Email sources** | Documents that arrive as attachments (Microsoft 365, Gmail, IMAP) | Integrations › Email sources |
 | **SFTP sources** | Partners or systems that drop files on an SFTP server, including Azure Blob Storage | Integrations › SFTP sources |
-| **API sources and the upload API** | Your own applications sending documents automatically | Integrations › API sources, and the API Integration Guide |
+| **API sources and the upload API** | Your own applications sending documents automatically | Integrations › API sources, and the Developer Guide |
 
 Bold IDP accepts **PDF, JPG and PNG** files. A web upload takes up to 20 files at a time.
 
@@ -71,5 +71,5 @@ Email and SFTP sources are checked by the server on a schedule, so imports conti
 - [Quick Start](./quick-start): Process your first document from upload to export.
 - [User Guide](./user-guide/getting-started): Upload, review, approve and export documents, and set up sources.
 - [Administrator Guide](./admin-guide/administration): Users, roles, schemas, AI settings, providers, deployment and security.
-- [API Integration Guide](./api/overview): Send documents from your applications with an API key.
+- [Developer Guide](./developer-guide/overview): Build your own user interface, or send documents from a program.
 - [Glossary](./glossary): Words used in Bold IDP and in this guide.

@@ -1,8 +1,7 @@
 ---
-title: "Quick start: server and sample page"
+title: "Run the sample app"
 description: "Run the Bold IDP server with a small sample page and approve your first document."
 sidebar:
-  label: "Quick start"
   badge:
     text: "New"
     variant: "success"
@@ -105,99 +104,20 @@ Press `Ctrl+C` in the terminal.
 
 ## What the page did
 
-These are the requests behind Steps 6 and 7. You can read the code in [`public/app.js`](https://github.com/BalamuruganShanmugam/bold-idp-samples/blob/main/01-quickstart/public/app.js).
+The sample uses 8 requests. All addresses start with `/api/v1`. You can read the code in [`public/app.js`](https://github.com/BalamuruganShanmugam/bold-idp-samples/blob/main/01-quickstart/public/app.js).
 
-### 1. Sign in
+| Step | Request | Learn more |
+|---|---|---|
+| Sign in | `POST /auth/login` | [Sign-in and permissions](./sign-in) |
+| Upload the file | `POST /documents/upload` | [Upload files](./documents#step-1-upload-files) |
+| Wait until it is read | `GET /documents/{documentId}/status` | [Update the status](./documents#step-4-update-the-status-by-itself) |
+| Show the values | `GET /documents/{documentId}/fields` | [Show the extracted fields](./documents#step-5-show-the-extracted-fields) |
+| Find the review | `GET /reviews?status=NeedsReview` | [Review documents](../api/review-api) |
+| Open the review | `GET /reviews/{reviewId}/workspace` | [Review documents](../api/review-api) |
+| Reserve it for one person | `POST /reviews/{reviewId}/lock` | [Review documents](../api/review-api) |
+| Approve it | `POST /reviews/{reviewId}/approve` | [Review documents](../api/review-api) |
 
-```http
-POST /api/v1/auth/login
-Content-Type: application/json
-
-{ "email": "admin@example.com", "password": "<password>" }
-```
-
-The response contains `accessToken`. Send it with every other request:
-
-```http
-Authorization: Bearer <accessToken>
-```
-
-The token is valid for 8 hours. After that, the user signs in again.
-
-### 2. Upload the file
-
-```http
-POST /api/v1/documents/upload
-Content-Type: multipart/form-data
-```
-
-Put the file in the form field named `document`. Send one PDF, PNG or JPG per request, up to 50 MB.
-
-```json
-{
-  "documentId": "5be05338-0848-4595-a5d5-ee0f15f51419",
-  "documentStatus": "Queued",
-  "currentStage": "Queued",
-  "progress": 0,
-  "message": "Document uploaded and queued successfully."
-}
-```
-
-### 3. Wait until the document is read
-
-Ask for the status once a second:
-
-```http
-GET /api/v1/documents/{documentId}/status
-```
-
-```json
-{
-  "documentId": "5be05338-0848-4595-a5d5-ee0f15f51419",
-  "status": "Completed",
-  "currentStage": "Completed",
-  "progress": 100,
-  "lastUpdated": "2026-12-30T08:02:13.8691146+00:00"
-}
-```
-
-| Status | What to do |
-|---|---|
-| `Completed` | Approved. Read the data |
-| `ReviewRequired` | A person must check it. Continue with 4 |
-| `Failed` | The file could not be read. Show an error |
-| Any other | Still working. Ask again |
-
-### 4. Review, when needed
-
-| Request | Purpose |
-|---|---|
-| `GET /api/v1/reviews?status=NeedsReview` | Find the review of your document. Match on `documentId` |
-| `GET /api/v1/reviews/{reviewId}/workspace` | Get the fields to show |
-| `POST /api/v1/reviews/{reviewId}/lock` | Reserve it, so that two people do not edit it at once |
-| `POST /api/v1/reviews/{reviewId}/approve` | Send the checked values |
-
-[Review documents through the API](../api/review-api) explains each request.
-
-### 5. Get the data
-
-```http
-GET /api/v1/documents/{documentId}/export/json
-```
-
-```json
-{
-  "InvoiceNumber": "INV-1001",
-  "InvoiceDate": "2026-12-01",
-  "VendorName": "Contoso Ltd",
-  "Currency": "USD",
-  "TotalAmount": "110.00"
-}
-```
-
-The real response contains every field of the schema. A field without a value is `null`.
-
-**Important:** This request also answers before the document is approved. Check that the status is `Completed` before you use the data.
+The four review requests are used only for the unclear invoice.
 
 ## If something goes wrong
 

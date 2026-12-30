@@ -190,6 +190,8 @@ export async function download(documentId, format, fileName) {
 
 `format` is `json`, `csv`, `xml` or `xlsx`. For the original file, use `/documents/{documentId}/file` in the same way.
 
+The JSON file contains every field of the schema. A field without a value is `null`.
+
 **Important:** The data can be downloaded before anyone approved it. Offer the download only when the status is `Completed`.
 
 ## Step 7: Process again or delete

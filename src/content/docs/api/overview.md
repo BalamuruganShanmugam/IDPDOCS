@@ -1,7 +1,8 @@
 ---
-title: "API overview"
+title: "Send documents from a program"
 description: "Send documents to Bold IDP from your own applications, and follow their processing."
 sidebar:
+  label: "Overview"
   badge:
     text: "Updated"
     variant: "note"
@@ -28,22 +29,9 @@ An administrator creates an **API source** for your application in **Integration
 
 See [API sources](../user-guide/integrations/api-sources) for the screens.
 
-## Using the server image without the web app
+**No web app?** You can create the API source with requests instead. See [Set up an API source through the API](./api-source-setup).
 
-You can run only the server image and use Bold IDP through its API. To connect your own screens, start with [Build your own UI](../build-your-ui/overview). There are two kinds of requests:
-
-| Kind | Used for | How you sign in |
-|---|---|---|
-| **Upload requests** | Your application sends documents and reads results. | API key (`X-Api-Key`) |
-| **Setup and review requests** | People invite users, create API sources, and check documents. | Sign-in token (`Authorization: Bearer`) |
-
-Pages for setup and review:
-
-- [Users and passwords through the API](./users-and-passwords)
-- [Set up an API source through the API](./api-source-setup)
-- [Review documents through the API](./review-api)
-
-Guides for schemas and destinations are not written yet. A new server already has 8 schemas, including Invoice. Until the guides are ready, find these requests in `/swagger` on your server, under `/schema-packages` and `/integrations/destinations`.
+**Note:** These pages are for programs that send documents without a person. To build screens for people, see [Build your own UI](../build-your-ui/overview).
 
 ## Conventions
 

@@ -10,7 +10,7 @@ sidebar:
 
 You can run the Bold IDP **server** without the Bold IDP web app, and build your own screens in any language or framework. The server reads the documents. Your UI talks to it through its API.
 
-**New here?** Go to the [Quick start](./quick-start). It runs a small sample page, so you can see everything work before you write code.
+**New here?** [Run the sample app](./quick-start) first, so you can see everything work before you write code.
 
 ## How it fits together
 
@@ -71,7 +71,9 @@ A new server already has 8 schemas, including Invoice, so you do not have to cre
 
 ## What your UI can use
 
-Your UI can use every operation that the Bold IDP web app uses. To browse them, open `/swagger` on the server, for example `http://localhost:8080/swagger`. The Quick start sample keeps this port closed. [Connect your UI](./connect-your-ui#before-you-start) shows how to open it.
+Your UI can use every operation that the Bold IDP web app uses. To browse them, open `/swagger` on the server, for example `http://localhost:8080/swagger`. The sample app keeps this port closed. [Connect your UI](./connect-your-ui#before-you-start) shows how to open it.
+
+Guides for schemas and destinations are not written yet. Until then, find these requests in `/swagger`, under `/schema-packages` and `/integrations/destinations`.
 
 **Important:** These operations also appear in Swagger, but they return sample data and are not supported. Do not use them.
 
@@ -82,19 +84,11 @@ Your UI can use every operation that the Bold IDP web app uses. To browse them, 
 | `/api/v1/tenants/…` | `/api/v1/auth/session` |
 | `/api/v1/admin/summary`, `/admin/health` | `/health/ready` |
 
-## Two kinds of credentials
-
-| Credential | Use it for | Where it may be |
-|---|---|---|
-| Sign-in token (`Authorization: Bearer …`) | People who use your UI | The browser |
-| API key (`X-Api-Key`) | A program that sends documents without a person | Only on a server |
-
-**Caution:** Never put an API key in browser code. Anyone who opens the page can read it.
-
 ## Next steps
 
-1. [Quick start](./quick-start): run the server and a sample page.
+1. [Run the sample app](./quick-start): see the server work.
 2. [Connect your UI](./connect-your-ui): use your own pages and address.
 3. [Sign-in and permissions](./sign-in): let people sign in.
 4. [Upload and track documents](./documents): build the document screens.
 5. [Review documents](../api/review-api): build the review screen.
+6. [Users and passwords](../api/users-and-passwords): invite people and give them roles.

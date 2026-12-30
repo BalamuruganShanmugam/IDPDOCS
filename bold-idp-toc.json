@@ -66,29 +66,40 @@
     ]
   },
   {
-    "label": "Build your own UI",
+    "label": "Developer Guide",
     "items": [
-      "build-your-ui/overview",
+      "developer-guide/overview",
       "build-your-ui/quick-start",
-      "build-your-ui/connect-your-ui",
-      "build-your-ui/sign-in",
-      "build-your-ui/documents"
-    ]
-  },
-  {
-    "label": "API Integration Guide",
-    "items": [
-      "api/overview",
-      "api/authentication",
-      "api/users-and-passwords",
-      "api/api-source-setup",
-      "api/review-api",
-      "api/upload-policy",
-      "api/upload-document",
-      "api/batch-uploads",
-      "api/api-source-endpoints",
-      "api/rotate-revoke",
-      "api/errors"
+      {
+        "label": "Build your own UI",
+        "items": [
+          "build-your-ui/overview",
+          "build-your-ui/connect-your-ui",
+          "build-your-ui/sign-in",
+          "build-your-ui/documents",
+          "api/review-api",
+          "api/users-and-passwords",
+          "api/api-source-setup"
+        ]
+      },
+      {
+        "label": "Send documents from a program",
+        "items": [
+          "api/overview",
+          "api/authentication",
+          "api/upload-document",
+          "api/batch-uploads",
+          "api/api-source-endpoints",
+          "api/rotate-revoke"
+        ]
+      },
+      {
+        "label": "Reference",
+        "items": [
+          "api/upload-policy",
+          "api/errors"
+        ]
+      }
     ]
   },
   {
