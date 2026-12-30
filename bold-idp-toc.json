@@ -77,6 +77,7 @@
           "build-your-ui/connect-your-ui",
           "build-your-ui/sign-in",
           "build-your-ui/documents",
+          "build-your-ui/show-document",
           "api/review-api",
           "api/users-and-passwords",
           "api/api-source-setup"

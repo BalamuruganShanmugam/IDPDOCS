@@ -90,5 +90,6 @@ Guides for schemas and destinations are not written yet. Until then, find these 
 2. [Connect your UI](./connect-your-ui): use your own pages and address.
 3. [Sign-in and permissions](./sign-in): let people sign in.
 4. [Upload and track documents](./documents): build the document screens.
-5. [Review documents](../api/review-api): build the review screen.
-6. [Users and passwords](../api/users-and-passwords): invite people and give them roles.
+5. [Show the document and highlight fields](./show-document): let people compare the values with the file.
+6. [Review documents](../api/review-api): build the review screen.
+7. [Users and passwords](../api/users-and-passwords): invite people and give them roles.

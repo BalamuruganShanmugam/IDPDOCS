@@ -188,7 +188,7 @@ export async function download(documentId, format, fileName) {
 }
 ```
 
-`format` is `json`, `csv`, `xml` or `xlsx`. For the original file, use `/documents/{documentId}/file` in the same way.
+`format` is `json`, `csv`, `xml` or `xlsx`. For the original file, use `/documents/{documentId}/file?download=true` in the same way.
 
 The JSON file contains every field of the schema. A field without a value is `null`.
 
@@ -242,5 +242,6 @@ The user needs the `Review.Manage` permission, which only the Tenant Administrat
 
 ## Next steps
 
+- [Show the document and highlight fields](./show-document)
 - [Review documents through the API](../api/review-api): build the screen where people check values.
 - [Errors and rate limits](../api/errors)
