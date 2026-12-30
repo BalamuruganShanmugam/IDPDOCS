@@ -217,7 +217,7 @@ Process a document again after you changed a schema, or when reading failed for 
 
 ## Step 8: Send an older document to a new destination
 
-You need this step only if you use destinations. New approvals are sent to your destinations by themselves. A document that was approved before you added a destination is not. Send it with this request:
+You need this step only if you use [destinations](./destinations). New approvals are sent to your destinations by themselves. A document that was approved before you added a destination is not. Send it with this request:
 
 ```http
 POST /api/v1/documents/{documentId}/export

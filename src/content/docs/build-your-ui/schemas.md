@@ -88,7 +88,7 @@ export const deliveryNoteFields = [
 | `confidenceThreshold` | Optional. See [Step 4](#step-4-choose-when-a-person-must-check) |
 | `children` | For `table`: its columns. For `object`: its fields. Each has the same values as a field |
 
-**Important:** The server does not check that field names are different. Check this in your UI.
+Two fields cannot have the same name. Large and small letters count as the same.
 
 ## Step 3: Tell the server how to recognise the document
 
@@ -131,9 +131,7 @@ export const withThreshold = (fields, name, threshold) =>
   fields.map((field) => (field.name === name ? { ...field, confidenceThreshold: threshold } : field));
 ```
 
-Use a whole number from 50 to 100. A higher number sends more documents to a person. For fields that are not required, the threshold does not stop the automatic approval.
-
-**Important:** The server also saves numbers outside this range. With a number above 100 on a required field, no document is ever approved automatically. Check the number in your UI.
+Use a whole number from 50 to 100. The server refuses other numbers. A higher number sends more documents to a person. For fields that are not required, the threshold does not stop the automatic approval.
 
 ## Step 5: Build the screen
 
@@ -270,6 +268,8 @@ To show what will happen before the user saves, send the same body to `POST /sch
 | `412`, `VersionMismatch` | The schema was saved since you read it. Load it again, then repeat the change |
 | `409`, `A package named … already exists` | Choose another name |
 | `409`, `BreakingChange` | Ask the user, then send the request with `X-Confirm-Breaking-Changes: true` |
+| `422`, `Duplicate field name: …` | Give each field its own name |
+| `422`, `Confidence threshold for … must be between 50 and 100` | Use a number from 50 to 100, or leave the value out |
 | `400`, `Unsupported field data type` | Use one of the types from Step 2, in small letters |
 | `403` | The user is not a Schema Designer or Tenant Administrator, or the request deletes a built-in schema |
 | All values are right, but the document still waits for review | The score is too low. Name the fields like the labels on the document, and add a keyword. See Step 3 |
@@ -278,4 +278,5 @@ To show what will happen before the user saves, send the same body to `POST /sch
 ## Next steps
 
 - [Build the review screen](./review-screen): let people check the documents that are not approved automatically.
+- [Set up destinations and follow deliveries](./destinations): send approved documents to your own systems.
 - [Schemas in the web app](../admin-guide/schemas): the same settings, explained for the Bold IDP web app.

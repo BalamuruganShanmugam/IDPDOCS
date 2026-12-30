@@ -74,7 +74,7 @@ A new server already has 8 schemas, including Invoice, so you do not have to cre
 
 Your UI can use every operation that the Bold IDP web app uses. To browse them, open `/swagger` on the server, for example `http://localhost:8080/swagger`. The sample app keeps this port closed. [Connect your UI](./connect-your-ui#before-you-start) shows how to open it.
 
-To create your own document types, see [Set up schemas](./schemas). The guide for destinations is not written yet. Until then, find these requests in `/swagger`, under `/integrations/destinations`.
+To create your own document types, see [Set up schemas](./schemas). To send approved documents to your own systems, see [Set up destinations and follow deliveries](./destinations).
 
 **Important:** These operations also appear in Swagger, but they return sample data and are not supported. Do not use them.
 
