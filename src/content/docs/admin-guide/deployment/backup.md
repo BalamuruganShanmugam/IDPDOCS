@@ -25,7 +25,7 @@ On Windows without Docker, back up the database, the `C:\BoldIDP\data` folder an
 
 ### Azure Linux VM
 
-For an installation made with [Deploy on an Azure Linux VM](./azure-linux-vm):
+For an installation made with [Deploy the server on an Azure Linux VM](./azure-linux-vm):
 
 | Item | How to back it up |
 |---|---|

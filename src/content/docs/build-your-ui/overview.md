@@ -88,7 +88,7 @@ Your UI can use every operation that the Bold IDP web app uses. To browse them, 
 | When | How |
 |---|---|
 | You try it or develop | On your own computer, with Docker. The data is kept in memory. See [Start the server on your computer](./connect-your-ui#start-the-server-on-your-computer) |
-| People use it | On a server, with a database and HTTPS. Follow the existing deployment pages, without the Bold IDP web app. [Install the server](./go-live#install-the-server) shows which page to use and what to leave out |
+| People use it | On a server, with a database and HTTPS. See [Install the server](./go-live#install-the-server) |
 
 ## Your framework or language
 

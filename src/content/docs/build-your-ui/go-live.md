@@ -18,21 +18,52 @@ Work through this list before people use your UI for real work. Do it first on a
 
 ## Install the server
 
-The server from [Connect your UI](./connect-your-ui#start-the-server-on-your-computer) is only for development on your own computer. For a test or real installation, use the existing deployment pages. They install the server **and** the Bold IDP web app, so leave out or replace the web app:
+The server from [Connect your UI](./connect-your-ui#start-the-server-on-your-computer) is only for development on your own computer. For a test or real installation, choose one of these pages. Both install only the server:
 
-| Page | Use it for | What you do differently |
-|---|---|---|
-| [Deploy with Docker](../admin-guide/deployment/docker) | Any computer with Docker | **Step 1:** skip it, because you get the server image from Docker Hub. **Step 2:** use the name of that image instead of `boldidp-api`. **Step 3:** skip it, and start your own UI instead |
-| [Deploy on an Azure Linux VM](../admin-guide/deployment/azure-linux-vm) | A complete example with HTTPS and a database | **Step 4:** you need only the server image. **Step 6:** under `web`, use the image of your own UI. **Step 8:** sign in with your own UI |
+| Page | Use it for |
+|---|---|
+| [Deploy the server with Docker](../admin-guide/deployment/docker) | Any computer with Docker. You add the database and HTTPS yourself |
+| [Deploy the server on an Azure Linux VM](../admin-guide/deployment/azure-linux-vm) | A complete example, with a database and HTTPS |
 
-Your web server must reach the server container:
+You do not need the pages under **Install the web app**. Your own UI takes the place of the web app.
 
-- **Your web server runs in Docker too:** put both containers in the same Docker network. Docker Compose does this for you.
-- **Your web server runs directly on the same computer:** add `-p 127.0.0.1:8080:8080` to the `docker run` command of the server.
+### Connect your own UI to the installed server
 
-In the Azure example, your UI image must send its pages on port 80. The `https` container already forwards `/api` to the server, so your image does not have to.
+After [Deploy the server with Docker](../admin-guide/deployment/docker), your web server must forward `/api` to the server container. The address depends on where your web server runs:
 
-**Check:** `/health/ready` on the server answers `Healthy` or `Degraded`, and you can sign in with your own UI.
+| Your web server runs | Forward `/api` to |
+|---|---|
+| In a Docker container | `http://api:8080`. Start your container with `--network boldidp`, so that it is in the same network |
+| Directly on the same computer | `http://localhost:8080` |
+
+[Connect your UI](./connect-your-ui#step-3-connect) has the nginx settings.
+
+### Add your own UI on the Azure VM
+
+After [Deploy the server on an Azure Linux VM](../admin-guide/deployment/azure-linux-vm), add your UI as one more container. Your image must send its pages on port 80. It does not have to forward `/api`, because the `https` container already does that.
+
+1. Get your image onto the VM with `sudo docker pull` or `sudo docker load`.
+2. Paste this block, with the name of your image. It creates a second file next to `docker-compose.yml`. Docker Compose reads both.
+
+   ```bash
+   cd ~/bold-idp
+   cat << 'EOF' > docker-compose.override.yml
+   services:
+     web:
+       image: "<your UI image>:<tag>"
+       restart: unless-stopped
+   EOF
+   ```
+
+3. Send all other addresses to your UI, and start it:
+
+   ```bash
+   sed -i 's/respond 404/reverse_proxy web:80/' Caddyfile
+   sudo docker compose up -d
+   sudo docker compose restart https
+   ```
+
+**Check:** your address opens your own UI, and you can sign in with the first administrator.
 
 ## Step 1: Keep your data
 
@@ -47,7 +78,7 @@ The development server keeps its data in memory, so a restart deletes it. For re
 | `Integrations__SecretEncryptionKey` | Your secret key. Create a new one for the real installation, and keep a copy outside the server |
 | `Syncfusion__LicenseKey` | Your licence key. Without it, values can contain trial text |
 
-[Deploy with Docker](../admin-guide/deployment/docker) shows a complete command. The [Configuration reference](../admin-guide/configuration) explains every setting and its default value.
+[Deploy the server with Docker](../admin-guide/deployment/docker#step-3-start-the-server) shows a complete command. The [Configuration reference](../admin-guide/configuration) explains every setting and its default value.
 
 **Caution:** If you lose the secret key, every saved secret must be entered again.
 

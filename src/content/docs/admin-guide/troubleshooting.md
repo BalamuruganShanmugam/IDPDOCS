@@ -46,7 +46,7 @@ When a provider sign-in fails, the server log line marked `EmailIntake` names th
 
 ## Azure Linux VM
 
-For an installation made with [Deploy on an Azure Linux VM](./deployment/azure-linux-vm). Start with the logs:
+For an installation made with [Deploy the server on an Azure Linux VM](./deployment/azure-linux-vm). Start with the logs. The `web` line works only when you added a user interface:
 
 ```bash
 cd ~/bold-idp
@@ -65,6 +65,7 @@ sudo docker compose logs --tail=50 https
 | `api` shows `Restarting` | A setting is missing or wrong | Read its log. The last error names the setting. |
 | `web` log: `host not found in upstream "api"` | `api` is not running | Correct that first, then run `sudo docker compose restart web`. |
 | The browser shows a certificate error or cannot connect | The DNS name does not point to the VM, or port 80 or 443 is closed | Correct it, then run `sudo docker compose restart https`. The `https` log gives the reason. |
+| `404` for every page, but `/health/ready` works | No user interface is added yet, or `https` was not restarted | See [Add a user interface](./deployment/azure-linux-vm#add-a-user-interface), then run `sudo docker compose restart https`. |
 | `502` right after the start | The server is still starting | Wait a minute and try again. |
 | The first administrator cannot sign in | The account was already created with another password. A later change of `ADMIN_PASSWORD` has no effect | Use the first password, or set another `ADMIN_EMAIL` and run `sudo docker compose up -d`. |
 | Extracted values contain trial text | The licence key is missing or wrong | Correct it in `.env` and run `sudo docker compose up -d`. |

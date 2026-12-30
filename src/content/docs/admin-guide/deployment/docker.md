@@ -1,33 +1,59 @@
 ---
-title: "Deploy with Docker"
-description: "Run the Bold IDP server and web app as two containers."
+title: "Deploy the server with Docker"
+description: "Run the Bold IDP server as a container, with a database and persistent storage."
 sidebar:
+  label: "With Docker"
   badge:
     text: "Updated"
     variant: "note"
 ---
 
-Bold IDP runs as two containers: the **server** (port 8080) and the **web app** (nginx, port 80), which serves the pages and forwards `/api` and `/health` to the server. Put your HTTPS endpoint in front of the web app.
+This page installs only the **Bold IDP server**. The user interface comes after it: the Bold IDP web app or your own UI. Step 5 shows both ways.
 
-For a complete example on an Ubuntu VM in Azure with Docker Compose, see [Deploy on an Azure Linux VM](./azure-linux-vm).
+For a complete example with HTTPS and a database, see [Deploy the server on an Azure Linux VM](./azure-linux-vm).
 
-## Step 1: Build the images
+## Before you start
+
+- A computer with Docker.
+- A PostgreSQL or SQL Server database that the container can reach. The examples use PostgreSQL.
+- Your Syncfusion licence key.
+- The address that people will open, for example `https://idp.example.com`.
+
+## Step 1: Get the server image
+
+Use the way that matches what you received:
+
+| You have | Run |
+|---|---|
+| The name of the image on Docker Hub | `docker pull <server image>:<tag>` |
+| An image file | `docker load -i bold-idp-server.tar` |
+| The source code | `docker build -t bold-idp-server:<tag> .` in the server repository |
+
+**Check:** `docker images` lists the server image. Use its name and tag in Step 3.
+
+## Step 2: Create a network and a key
+
+The server and the user interface talk to each other over a Docker network:
 
 ```bash
-# In the server repository
-docker build -t boldidp-api .
-# In the client repository
-docker build -t boldidp-web .
+docker network create boldidp
 ```
 
-## Step 2: Start the server
-
-All settings come from environment variables. See the [Configuration reference](../configuration) for every setting.
+Create the encryption key once, and keep a copy in a safe place:
 
 ```bash
-docker run -d --name api \
+openssl rand -base64 32
+```
+
+## Step 3: Start the server
+
+Replace each value in `<…>`, and `idp.example.com` with your own address:
+
+```bash
+docker run -d --name api --network boldidp --restart unless-stopped \
+  -p 127.0.0.1:8080:8080 \
   -e Database__Provider=PostgreSql \
-  -e "Database__ConnectionString=Host=db;Database=boldidp;Username=<user>;Password=<password>" \
+  -e "Database__ConnectionString=Host=<database server>;Database=boldidp;Username=<user>;Password=<password>" \
   -e Storage__Provider=Local \
   -e "Integrations__SecretEncryptionKey=<key>" \
   -e ApiIntake__DataProtectionKeysPath=/var/lib/boldidp/keys \
@@ -38,37 +64,31 @@ docker run -d --name api \
   -e "Syncfusion__LicenseKey=<Syncfusion licence key>" \
   -v boldidp-data:/var/lib/boldidp \
   -v boldidp-files:/var/lib/boldidp/files \
-  boldidp-api
+  <server image>:<tag>
 ```
 
-Create the encryption key once with `openssl rand -base64 32` and keep a copy in a safe place.
+`-p 127.0.0.1:8080:8080` opens the server only on this computer, not to the internet. The [Configuration reference](../configuration) explains every setting.
 
-## Step 3: Start the web app
+## Step 4: Check the server
 
-```bash
-docker run -d --name web -p 80:80 \
-  -e BOLDIDP_API_UPSTREAM=http://api:8080 \
-  -e "SYNCFUSION_LICENSE_KEY=<Syncfusion licence key>" \
-  boldidp-web
-```
+1. This command answers `Healthy` or `Degraded`. `Degraded` is normal when the built-in review thresholds are used.
 
-Both containers must be on the same Docker network. `BOLDIDP_API_UPSTREAM` is the address of the server container (default `http://api:8080`).
+   ```bash
+   curl http://localhost:8080/health/ready
+   ```
 
-## Run only the server image
+2. `http://localhost:8080/health/details` must not name the licence, the database or the storage as a problem.
 
-You can skip Step 3 and use your own UI, or only the API. To try it on your own computer, see [Start the server on your computer](../../build-your-ui/connect-your-ui#start-the-server-on-your-computer). For all differences, see [Install the server](../../build-your-ui/go-live#install-the-server).
+If nothing answers, run `docker logs api` and read the last lines.
 
-1. Start the server as in Step 2, with the server image from Docker Hub. You do not need Step 1. Set `App__PublicUrl` to the address of your own UI.
-2. Connect your UI to the server. See [Connect your UI](../../build-your-ui/connect-your-ui).
-3. Sign in with the first administrator through the API. See [Sign in without a UI](../../build-your-ui/sign-in#sign-in-without-a-ui).
-4. Invite users and create API sources through the API. See [Users and passwords through the API](../../api/users-and-passwords) and [Set up an API source through the API](../../api/api-source-setup).
+## Step 5: Add a user interface
 
-**Note:** Invitation and reset emails open `/accept-invitation` and `/reset-password` at the address in `App__PublicUrl`. Add these two pages to your UI. Without a UI, take the `token` from the link and use the API.
+| You use | Continue with |
+|---|---|
+| The Bold IDP web app | [Deploy the web app with Docker](./web-app-docker) |
+| Your own UI | [Connect your own UI to the installed server](../../build-your-ui/go-live#connect-your-own-ui-to-the-installed-server) |
+| No UI, only the API | [Sign in without a UI](../../build-your-ui/sign-in#sign-in-without-a-ui) |
 
-## Step 4: Check
-
-1. Open `https://idp.example.com/health/ready`. It must answer `Healthy` or `Degraded`. `Degraded` is normal when the built-in review thresholds are used.
-2. `/health/details` must not name the licence, the database or the storage as a problem.
-3. Sign in with the first administrator. Set a new password with **Copy Reset Link** in your own row under **Administration › Users**. Then remove the `Identity__BootstrapAdmin__*` variables.
+After the first sign-in, set a new password for the first administrator. Then create the container again without the three `Identity__BootstrapAdmin__…` settings.
 
 **Note:** A document that was being processed when the server stopped starts again by itself 10 minutes after its last activity. Nothing has to be uploaded again.

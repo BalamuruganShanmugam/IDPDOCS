@@ -8,16 +8,20 @@ description: "What you need before installing Bold IDP."
 | Part | What it is |
 |---|---|
 | **Server** | .NET 10 service: processing, integrations and storage access. Listens on port 8080. |
-| **Web app** | Static files served by nginx, which also forwards `/api` and `/health` to the server. People open only this address. |
+| **Web app** | The user interface. Leave it out if you build [your own UI](../../build-your-ui/overview). Static files served by nginx, which also forwards `/api` and `/health` to the server. People open only this address. |
 | **Database** | PostgreSQL or SQL Server. |
 
 ## Ways to install
 
-| Option | Use it for |
-|---|---|
-| [Docker](./docker) | Servers that run containers. |
-| [Azure Linux VM](./azure-linux-vm) | One Ubuntu VM in Azure with Docker Compose and Azure Database for PostgreSQL. |
-| [Windows (without Docker)](./windows) | One Windows computer with PostgreSQL, the server and nginx. |
+Install the server first, then the web app:
+
+| Option | Server | Web app | Use it for |
+|---|---|---|---|
+| Docker | [Server page](./docker) | [Web app page](./web-app-docker) | Servers that run containers. |
+| Azure Linux VM | [Server page](./azure-linux-vm) | [Web app page](./web-app-azure-linux-vm) | One Ubuntu VM in Azure with Docker Compose and Azure Database for PostgreSQL. |
+| Windows (without Docker) | [One page for both](./windows) | Same page | One Windows computer with PostgreSQL, the server and nginx. |
+
+**Do you build your own UI?** Install only the server. Then follow [Install the server](../../build-your-ui/go-live#install-the-server) in the Developer Guide.
 
 ## Data storage
 

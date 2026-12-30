@@ -48,8 +48,20 @@
         "label": "Deployment",
         "items": [
           "admin-guide/deployment/prerequisites",
-          "admin-guide/deployment/docker",
-          "admin-guide/deployment/azure-linux-vm",
+          {
+            "label": "Install the server",
+            "items": [
+              "admin-guide/deployment/docker",
+              "admin-guide/deployment/azure-linux-vm"
+            ]
+          },
+          {
+            "label": "Install the web app",
+            "items": [
+              "admin-guide/deployment/web-app-docker",
+              "admin-guide/deployment/web-app-azure-linux-vm"
+            ]
+          },
           "admin-guide/deployment/windows",
           "admin-guide/deployment/backup"
         ]

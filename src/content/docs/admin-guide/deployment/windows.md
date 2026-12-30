@@ -5,6 +5,8 @@ description: "Run PostgreSQL, the Bold IDP server and nginx on one Windows compu
 
 One Windows computer runs three programs: PostgreSQL, the Bold IDP server (port 8080, reachable only from this computer) and nginx (port 443), which serves the web app and forwards `/api` to the server. Windows Task Scheduler starts the server and nginx. IIS is not used.
 
+This page installs the server **and** the web app together. To run only the server with your own UI, use [Docker](./docker).
+
 Everything is in `C:\BoldIDP`:
 
 | Folder | Content | Replaced by an update? |
