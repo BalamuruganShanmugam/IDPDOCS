@@ -184,7 +184,8 @@ With option A, do not open port 8080 of the Bold IDP server to the internet. Onl
 
 ## Next steps
 
-- [Sign in for setup and review](../api/authentication#sign-in-for-setup-and-review)
+- [Sign-in and permissions in your UI](./sign-in)
+- [Upload and track documents](./documents)
 - [Users and passwords through the API](../api/users-and-passwords)
 - [Review documents through the API](../api/review-api)
 - [Security](../admin-guide/security)

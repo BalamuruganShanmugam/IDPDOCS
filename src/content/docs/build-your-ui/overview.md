@@ -95,5 +95,6 @@ Your UI can use every operation that the Bold IDP web app uses. To browse them, 
 
 1. [Quick start](./quick-start): run the server and a sample page.
 2. [Connect your UI](./connect-your-ui): use your own pages and address.
-3. [Users and passwords](../api/users-and-passwords): invite the people who will use your UI.
-4. [Review documents](../api/review-api): build the review screen.
+3. [Sign-in and permissions](./sign-in): let people sign in.
+4. [Upload and track documents](./documents): build the document screens.
+5. [Review documents](../api/review-api): build the review screen.

@@ -70,7 +70,9 @@
     "items": [
       "build-your-ui/overview",
       "build-your-ui/quick-start",
-      "build-your-ui/connect-your-ui"
+      "build-your-ui/connect-your-ui",
+      "build-your-ui/sign-in",
+      "build-your-ui/documents"
     ]
   },
   {

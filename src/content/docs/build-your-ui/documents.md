@@ -1,0 +1,230 @@
+---
+title: "Upload and track documents"
+description: "Add upload, a document list, status updates and downloads to your UI."
+sidebar:
+  badge:
+    text: "New"
+    variant: "success"
+---
+
+You will add the document part of your UI: upload files, show them in a list, follow their status, and download the data.
+
+## Before you start
+
+- People can sign in to your UI. The examples use `api` and `request` from `api.js` in [Sign-in and permissions](./sign-in#step-1-create-a-helper-for-all-requests).
+- The user has the `Documents.Upload` permission. The roles Tenant Administrator and Document Processor have it.
+
+**Note:** This page is for people who upload in a browser. For a program that sends documents without a person, see [Upload a document](../api/upload-document). It uses another address and an API key.
+
+## Step 1: Upload files
+
+Add a file field to your page:
+
+```html
+<input id="files" type="file" accept=".pdf,.png,.jpg,.jpeg" multiple>
+```
+
+Send each file in its own request:
+
+```js
+import { api, request } from './api.js';
+
+export async function upload(file) {
+  const form = new FormData();
+  form.append('document', file); // the field must be named "document"
+  const { documentId } = await api('POST', '/documents/upload', form);
+  return documentId;
+}
+
+// Example: upload everything the user chose, and collect the errors.
+export async function uploadAll(files) {
+  const errors = [];
+  for (const file of files) {
+    try {
+      await upload(file);
+    } catch (error) {
+      errors.push(`${file.name}: ${error.message}`);
+    }
+  }
+  return errors;
+}
+```
+
+| Rule | Value |
+|---|---|
+| File types | PDF, PNG, JPG and JPEG |
+| Largest file | 50 MB |
+| Files per request | 1 |
+
+The server answers at once and reads the document in the background.
+
+**Important:** A successful upload does not mean that the file can be read. A damaged file is accepted first and gets the status `Failed` a moment later.
+
+## Step 2: Show the document list
+
+```js
+export async function listDocuments({ page = 1, status = '', search = '' } = {}) {
+  const pageSize = 20;
+  const query = new URLSearchParams({ page, pageSize, status, search });
+  const { data } = await api('GET', `/documents?${query}`);
+  return { documents: data, mayHaveMore: data.length === pageSize };
+}
+```
+
+The newest document comes first. Each item has these fields, and some more:
+
+```json
+{
+  "documentId": "dd766447-71e4-4c98-9686-ceb730f6fbd4",
+  "displayFileName": "invoice-missing-values.pdf",
+  "documentType": "Invoice",
+  "documentStatus": "ReviewRequired",
+  "extractionConfidence": 96,
+  "uploadedAtUtc": "2026-12-30T08:08:37.8524354+00:00",
+  "failureReason": null
+}
+```
+
+You can filter the list. An empty filter is ignored.
+
+| Filter | Example | Finds |
+|---|---|---|
+| `status` | `ReviewRequired` | Documents with this status |
+| `search` | `invoice` | Part of the file name, and other details |
+| `schema` | `Invoice` | Part of the schema name |
+| `from`, `to` | `2026-12-01` | Uploaded in this period |
+| `page`, `pageSize` | `1`, `20` | One page. At most 200 per page |
+
+**Note:** The answer does not contain the total number of documents. Show **Next** when the page is full, as `mayHaveMore` does.
+
+**Important:** Always send both `page` and `pageSize`. Without them, the server returns every document.
+
+## Step 3: Show the status
+
+Show `documentStatus` in words that your users understand:
+
+| `documentStatus` | Suggested text | What the user can do |
+|---|---|---|
+| `Uploaded` | Waiting | Wait |
+| `Processing` | Reading | Wait |
+| `ReviewRequired` | Needs review | Open the review |
+| `Ready` | Finishing | Wait |
+| `Completed` | Approved | Use the data |
+| `Rejected` | Rejected | Process it again, or delete it |
+| `Failed` | Could not be read | Read `failureReason`, then upload a better file |
+| `Archived` | Archived | Look only |
+
+Other parts of the API use other names for the same thing. `ReviewRequired` is `NeedsReview` in the reviews API and in `businessStatus`, and `InReview` in the API for programs.
+
+## Step 4: Update the status by itself
+
+The server does not send messages to the browser. Ask for the status every few seconds, and stop when nothing is being read any more.
+
+For one document:
+
+```js
+const WORKING = ['Uploaded', 'Processing', 'Ready'];
+
+export async function waitForDocument(documentId, onChange) {
+  while (true) {
+    const { status, progress } = await api('GET', `/documents/${documentId}/status`);
+    onChange(status, progress); // progress goes from 0 to 100
+    if (!WORKING.includes(status)) return status;
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+  }
+}
+```
+
+For a list, load the list again instead of asking for each document:
+
+```js
+export async function watchList(show) {
+  while (true) {
+    const { documents } = await listDocuments();
+    show(documents);
+    if (!documents.some((item) => WORKING.includes(item.documentStatus))) return;
+    await new Promise((resolve) => setTimeout(resolve, 5000));
+  }
+}
+```
+
+Call `watchList` again after each upload.
+
+## Step 5: Show the extracted fields
+
+```js
+export const getFields = (documentId) => api('GET', `/documents/${documentId}/fields`);
+```
+
+```json
+[
+  {
+    "fieldId": "4b19d7ff-a26c-4ec2-ac8e-e63a2a77655a",
+    "fieldName": "InvoiceNumber",
+    "fieldValue": "INV-1001",
+    "confidence": 95,
+    "pageNumber": 1,
+    "boundingBox": { "page": 1, "x": 165.8, "y": 107.5, "width": 59.1, "height": 14 },
+    "needsReview": false
+  }
+]
+```
+
+`confidence` goes from 0 to 100. The list contains only fields that were found. To let a person correct values, use the [review requests](../api/review-api).
+
+## Step 6: Download the data
+
+A normal link does not work here, because it cannot send the token. Get the file with your helper and save it:
+
+```js
+export async function download(documentId, format, fileName) {
+  const response = await request('GET', `/documents/${documentId}/export/${format}`);
+  const address = URL.createObjectURL(await response.blob());
+  const link = document.createElement('a');
+  link.href = address;
+  link.download = `${fileName}.${format}`;
+  link.click();
+  URL.revokeObjectURL(address);
+}
+```
+
+`format` is `json`, `csv`, `xml` or `xlsx`. For the original file, use `/documents/{documentId}/file` in the same way.
+
+**Important:** The data can be downloaded before anyone approved it. Offer the download only when the status is `Completed`.
+
+## Step 7: Process again or delete
+
+| Task | Request | Permission |
+|---|---|---|
+| Process a document again | `POST /api/v1/documents/{documentId}/reprocess` | `Documents.Classify` |
+| Delete documents, up to 500 | `POST /api/v1/documents/delete` with `{ "documentIds": ["…"] }` | `Documents.Upload` |
+
+Both answers list what was done and what was skipped, with the reason:
+
+```json
+{
+  "deleted": ["43a5a2c8-84b5-496b-82f7-e4d95ea68f8b"],
+  "skipped": [],
+  "filesNotRemoved": []
+}
+```
+
+Process a document again after you changed a schema, or when reading failed for a passing reason. A file that is damaged or empty must be uploaded again.
+
+**Caution:** Deleting is permanent. Ask the user to confirm it.
+
+## If something goes wrong
+
+| You see | Cause and fix |
+|---|---|
+| `400`, **The Document field is required** | The form field has another name. It must be `document` |
+| `400`, **Only PDF, PNG and JPEG files are supported** | Another file type, or the browser sent an unknown type for the file |
+| `403` on upload | The user does not have `Documents.Upload` |
+| `413` | The file is larger than 50 MB, or your web server has a lower limit. See [Connect your UI](./connect-your-ui#if-something-goes-wrong) |
+| Status `Failed` | Show `failureReason`, for example **Invalid or Corrupted Document** |
+| An approved document shows a failed export | No destination is set up, so the server had nowhere to send the data. The document itself is fine, and you can still download its data |
+
+## Next steps
+
+- [Review documents through the API](../api/review-api): build the screen where people check values.
+- [Errors and rate limits](../api/errors)
