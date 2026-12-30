@@ -46,14 +46,14 @@ Errors use `application/problem+json`. Use the `code` value in your logic; the `
 
 ## Errors from setup and review requests
 
-These requests also answer with `application/problem+json`. Here the code is in `title` (there is no separate `code` field). A `403` has an empty body.
+Most of these requests also answer with `application/problem+json`. Here the code is in `title` (there is no separate `code` field). Some answer in another format. [Handle errors](../build-your-ui/errors) lists all formats and has a helper for them.
 
 | HTTP | code or title | Cause | What to do |
 |---|---|---|---|
 | 400 | `LoginInvalid` | Email or password missing. | Send both. |
 | 401 | `LoginFailed` | Wrong email or password, or the user is disabled. | Check the details. |
-| 401 | `NotSignedIn` | No token, or the token expired after 8 hours. | Sign in again. |
-| 403 | Forbidden | The user's role does not allow this. | Use a user with the right role. |
+| 401 | Empty answer, or `NotSignedIn` | No token, the token expired after 8 hours, or the user was disabled. | Sign in again. |
+| 403 | Empty answer | The user's role does not allow this. | Use a user with the right role. |
 | 400 | `InvitationInvalid` | Invitation link wrong, used or expired, or a bad password. | Get a new link. |
 | 400 | `PasswordResetInvalid` | Reset link wrong, used or expired, or a bad password. | Ask for a new reset. |
 | 400 | `UserInvalid` | A user field is missing or wrong, or the email is already used. | Read `errors` and fix the field. |
@@ -65,6 +65,7 @@ These requests also answer with `application/problem+json`. Here the code is in 
 | 422 | `ReviewIncomplete` | Required fields are empty or not checked. | Fix the fields in `errors`. |
 | 422 | `ValidationRulesFailed` | A schema rule fails. | Fix the value. |
 | 423 | Review Locked | Someone else holds the lock. | Wait, then try again. |
+| 429 | Empty answer | More than 20 sign-in, invitation or password requests in one minute from one address. There is no `Retry-After`. | Wait one minute. |
 
 ## Retrying
 

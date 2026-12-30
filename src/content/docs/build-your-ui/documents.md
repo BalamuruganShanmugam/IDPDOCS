@@ -244,4 +244,4 @@ The user needs the `Review.Manage` permission, which only the Tenant Administrat
 
 - [Show the document and highlight fields](./show-document)
 - [Build the review screen](./review-screen): let people check and approve values.
-- [Errors and rate limits](../api/errors)
+- [Handle errors](./errors)

@@ -38,19 +38,19 @@ export async function request(method, path, body, extraHeaders = {}) {
     body = JSON.stringify(body);
   }
 
-  const response = await fetch(`/api/v1${path}`, { method, headers, body });
+  let response;
+  try {
+    response = await fetch(`/api/v1${path}`, { method, headers, body });
+  } catch {
+    throw makeError('The server cannot be reached. Check your connection.', 0);
+  }
 
   // A 401 with a token means that the token is no longer valid.
   if (response.status === 401 && getToken()) {
     sessionStorage.clear();
     window.location.assign('/sign-in');
   }
-  if (!response.ok) {
-    const error = new Error(await errorMessage(response.clone()));
-    error.status = response.status;
-    error.details = await response.json().catch(() => ({}));
-    throw error;
-  }
+  if (!response.ok) throw await readError(response);
   return response;
 }
 
@@ -58,25 +58,38 @@ export async function request(method, path, body, extraHeaders = {}) {
 export async function api(method, path, body, extraHeaders) {
   const response = await request(method, path, body, extraHeaders);
   const text = await response.text();
-  return text ? JSON.parse(text) : null;
+  const answer = text ? JSON.parse(text) : null;
+  // An unknown document answers 200 with "succeeded": false.
+  if (answer?.succeeded === false) throw makeError(answer.message, 404, answer);
+  return answer;
 }
 
-async function errorMessage(response) {
-  if (response.status === 401 && getToken() === null) {
-    const problem = await response.json().catch(() => ({}));
-    return problem.detail || 'Please sign in.';
-  }
-  if (response.status === 403) return 'You do not have permission to do this.';
-  if (response.status === 413) return 'The file is too large.';
-  if (response.status === 429) return 'Too many attempts. Wait a minute and try again.';
+const makeError = (message, status, details = {}) => Object.assign(new Error(message), { status, details });
 
+// Used when the server sends no text for people.
+const MESSAGES = {
+  401: 'Please sign in.',
+  403: 'You do not have permission to do this.',
+  404: 'This was not found. It may have been deleted.',
+  413: 'The file is too large.',
+  429: 'Too many attempts. Wait a minute and try again.',
+  502: 'The server is not available. Try again in a minute.',
+  503: 'The server is not available. Try again in a minute.',
+  504: 'The server is not available. Try again in a minute.',
+};
+
+async function readError(response) {
   const text = await response.text();
+  let details = {};
+  let plainText = '';
   try {
-    const error = JSON.parse(text);
-    return error.detail || error.message || error.error || error.title;
+    details = JSON.parse(text) ?? {};
   } catch {
-    return text || `The request failed (${response.status}).`;
+    if (response.headers.get('Content-Type')?.startsWith('text/plain')) plainText = text;
   }
+  const message = details.detail || details.message || details.Message || details.error || plainText
+    || MESSAGES[response.status] || details.title || `The request failed (${response.status}).`;
+  return makeError(message, response.status, details);
 }
 ```
 
@@ -236,4 +249,5 @@ The second page works like the invitation page in Step 5. To check the link firs
 ## Next steps
 
 - [Upload and track documents](./documents)
+- [Handle errors](./errors): what the helper gives you, and what to do with it.
 - [Users and passwords through the API](../api/users-and-passwords): invite people and give them roles.

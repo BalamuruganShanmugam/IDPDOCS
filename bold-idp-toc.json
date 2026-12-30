@@ -81,6 +81,7 @@
           "build-your-ui/review-screen",
           "build-your-ui/schemas",
           "build-your-ui/destinations",
+          "build-your-ui/errors",
           "api/review-api",
           "api/users-and-passwords",
           "api/api-source-setup"

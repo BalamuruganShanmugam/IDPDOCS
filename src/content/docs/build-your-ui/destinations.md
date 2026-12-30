@@ -426,4 +426,4 @@ Do not use these parts of the API. They do not work yet: `POST /integrations/des
 ## Next steps
 
 - [Database destinations in the web app](../user-guide/integrations/database-destinations): the same table settings, with pictures.
-- [Errors and rate limits](../api/errors)
+- [Handle errors](./errors)
