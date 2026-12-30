@@ -68,10 +68,10 @@
   {
     "label": "Developer Guide",
     "items": [
-      "build-your-ui/overview",
       {
         "label": "Build your own UI",
         "items": [
+          "build-your-ui/overview",
           {
             "label": "Connect and sign in",
             "items": [
