@@ -155,12 +155,14 @@ How approved data reaches your systems, and how to check or retry a delivery.
 
 When a document is approved, by a reviewer or automatically, Bold IDP sends its data to every active [destination](./integrations/destinations) set up for its schema. Each attempt is recorded.
 
+If no destination is set up, nothing is sent and the document shows **Not Exported**. This is not an error. You can still download the data.
+
 ### Check the export status
 
 - The **Export** column in the Documents list shows the latest result.
 - Click the export status to open **Export details**: the destination, every attempt with its request and response, the payload snapshot and its hash, and the history.
 
-![Export details for a document: destination, mapping, attempts and the failure reason. Here the export failed with DestinationMissing because no destination was set up.](../../../assets/screenshots/export-details.png)
+![Export details for a document: destination, mapping, attempts and the failure reason. This screenshot is from an earlier version, in which a missing destination was shown as a failed export.](../../../assets/screenshots/export-details.png)
 
 ### When an export fails
 

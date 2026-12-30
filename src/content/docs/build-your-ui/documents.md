@@ -215,6 +215,20 @@ Process a document again after you changed a schema, or when reading failed for 
 
 **Caution:** Deleting is permanent. Ask the user to confirm it.
 
+## Step 8: Send an older document to a new destination
+
+You need this step only if you use destinations. New approvals are sent to your destinations by themselves. A document that was approved before you added a destination is not. Send it with this request:
+
+```http
+POST /api/v1/documents/{documentId}/export
+```
+
+```json
+{ "exportId": "1fd88a60-7af9-47c1-a9e1-3e5e7798859e", "status": "Pending" }
+```
+
+The user needs the `Review.Manage` permission, which only the Tenant Administrator role has. A destination that already has the document does not get it again. The answer is `409` when the document is not approved, or when there is nothing new to send.
+
 ## If something goes wrong
 
 | You see | Cause and fix |
@@ -224,7 +238,7 @@ Process a document again after you changed a schema, or when reading failed for 
 | `403` on upload | The user does not have `Documents.Upload` |
 | `413` | The file is larger than 50 MB, or your web server has a lower limit. See [Connect your UI](./connect-your-ui#if-something-goes-wrong) |
 | Status `Failed` | Show `failureReason`, for example **Invalid or Corrupted Document** |
-| An approved document shows a failed export | No destination is set up, so the server had nowhere to send the data. The document itself is fine, and you can still download its data |
+| An approved document shows `NotExported` | No destination was set up when it was approved. This is normal if you read the data through the API. To send it later, see [Step 8](#step-8-send-an-older-document-to-a-new-destination) |
 
 ## Next steps
 
