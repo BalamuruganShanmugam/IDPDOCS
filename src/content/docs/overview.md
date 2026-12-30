@@ -71,5 +71,5 @@ Email and SFTP sources are checked by the server on a schedule, so imports conti
 - [Quick Start](./quick-start): Process your first document from upload to export.
 - [User Guide](./user-guide/getting-started): Upload, review, approve and export documents, and set up sources.
 - [Administrator Guide](./admin-guide/administration): Users, roles, schemas, AI settings, providers, deployment and security.
-- [Developer Guide](./developer-guide/overview): Build your own user interface, or send documents from a program.
+- [Developer Guide](./build-your-ui/overview): Build your own user interface on the Bold IDP server.
 - [Glossary](./glossary): Words used in Bold IDP and in this guide.

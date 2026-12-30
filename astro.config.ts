@@ -40,6 +40,8 @@ const redirectMap: Record<string, string> = {
   // Sample app pages removed
   "/build-your-ui/quick-start": "/build-your-ui/connect-your-ui",
   "/build-your-ui/samples": "/build-your-ui/overview",
+  // Merged into Build your own UI
+  "/developer-guide/overview": "/build-your-ui/overview",
   // Merged into Analytics and monitoring
   "/user-guide/analytics": "/user-guide/analytics-and-monitoring",
   "/user-guide/monitor": "/user-guide/analytics-and-monitoring",

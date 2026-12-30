@@ -10,6 +10,8 @@ sidebar:
 
 You can run the Bold IDP **server** without the Bold IDP web app, and build your own screens in any language or framework. The server reads the documents. Your UI talks to it through its API.
 
+This guide shows you how, step by step. Read this page first, then start with [Connect your UI](./connect-your-ui).
+
 ## How it fits together
 
 ```text
@@ -88,6 +90,12 @@ Your UI can use every operation that the Bold IDP web app uses. To browse them, 
 | You try it or develop | On your own computer, with Docker. The data is kept in memory. See [Start the server on your computer](./connect-your-ui#start-the-server-on-your-computer) |
 | People use it | On a server, with a database and HTTPS. Follow the existing deployment pages, without the Bold IDP web app. [Install the server](./go-live#install-the-server) shows which page to use and what to leave out |
 
+## Your framework or language
+
+**Using React, Angular or Vue?** The code in these pages is plain JavaScript. The files that only send requests, such as `api.js`, work without a change. Replace only the code that builds the page.
+
+**Using another language, such as C# or Python?** Send the same requests. Open `/swagger` on the server to see each one.
+
 ## Next steps
 
 Follow the pages in this order. The menu has the same groups.
@@ -118,6 +126,10 @@ Follow the pages in this order. The menu has the same groups.
 
 - [Go-live checklist](./go-live): get ready for real work.
 
-**Using React, Angular or Vue?** The code in these pages is plain JavaScript. The files that only send requests, such as `api.js`, work without a change. Replace only the code that builds the page.
+## Optional: let another system send documents
 
-**Using another language, such as C# or Python?** Send the same requests. Open `/swagger` on the server to see each one.
+In your UI, a person uploads each document. If you also want another system to send documents without a person, see [Send documents from a program](../api/overview).
+
+**Example:** your ERP system sends its invoices every night. In the morning, your team checks the unclear ones in your UI.
+
+Skip this part if people upload all documents themselves. You can add it later.
