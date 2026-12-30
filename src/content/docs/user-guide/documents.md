@@ -101,7 +101,7 @@ Run a document through processing again, resend its data, or remove it.
 
 ### Reprocess a document
 
-Reprocess runs OCR, classification and extraction again, for example after a schema was improved. It is offered for documents in review and documents whose processing failed.
+Reprocess runs OCR, classification and extraction again, for example after a schema was improved. It is offered for documents in review and documents whose processing failed. A document that another person is reviewing is skipped until they are finished.
 
 1. Open the document, or find it in the **Documents** list, and click **Reprocess**.
 2. Confirm in the **Reprocess Document** dialog.

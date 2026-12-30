@@ -236,9 +236,9 @@ export const reprocessMany = (target, readAgain = false) =>
 
 - **Ask first.** Call `countForReprocess` and show the number, for example "Process 12 documents again?"
 - **`readAgain`:** With `false`, the server uses the text that it already has. This is faster and enough after a schema change. With `true`, it reads the files again.
-- **The answer** has `queued` with the document IDs, and `skipped` with a `reason` for each document. Approved documents are always skipped.
+- **The answer** has `queued` with the document IDs, and `skipped` with a `reason` for each document. Approved documents are always skipped, and so are documents that another person is reviewing. The number from `countForReprocess` still includes the ones in review, so show how many were skipped.
 
-**Caution:** A waiting review is replaced by a new one, also while someone is working on it. Their corrections are lost, also those saved as a draft.
+**Caution:** A waiting review is replaced by a new one. Corrections that were saved as a draft are lost. If the user who sends the request is reviewing one of the documents, their own corrections are lost too.
 
 ## Step 8: Send an older document to a new destination
 
@@ -290,6 +290,7 @@ export const getHistory = (documentId) => api('GET', `/documents/${documentId}/h
 | `400`, **Only PDF, PNG and JPEG files are supported** | Another file type, or the browser sent an unknown type for the file |
 | `403` on upload | The user does not have `Documents.Upload` |
 | `413` | The file is larger than 50 MB, or your web server has a lower limit. See [Connect your UI](./connect-your-ui#if-something-goes-wrong) |
+| `409`, **Another person is reviewing this document** | Process it again when that person is finished |
 | `409`, **The type can only be changed while the document is in review** | See [Correct the document type](./review-screen#correct-the-document-type) |
 | Status `Failed` | Show `failureReason`, for example **Invalid or Corrupted Document** |
 | An approved document shows `NotExported` | No destination was set up when it was approved. This is normal if you read the data through the API. To send it later, see [Step 8](#step-8-send-an-older-document-to-a-new-destination) |
