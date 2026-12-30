@@ -56,14 +56,14 @@ Both containers must be on the same Docker network. `BOLDIDP_API_UPSTREAM` is th
 
 ## Run only the server image
 
-You can skip Step 3 and use Bold IDP only through its API.
+You can skip Step 3 and use your own UI, or only the API. For a first try with a sample page, follow the [server quick start](../../build-your-ui/quick-start).
 
-1. Start the server as in Step 2, and publish its port, for example `-p 8080:8080`.
-2. Put your HTTPS endpoint in front of port 8080.
+1. Start the server as in Step 2. Set `App__PublicUrl` to the address of your own UI.
+2. Connect your UI to the server. See [Connect your UI](../../build-your-ui/connect-your-ui).
 3. Sign in with the first administrator through the API. See [Sign in for setup and review](../../api/authentication#sign-in-for-setup-and-review).
 4. Invite users and create API sources through the API. See [Users and passwords through the API](../../api/users-and-passwords) and [Set up an API source through the API](../../api/api-source-setup).
 
-**Note:** Invitation and reset emails link to web app pages. Without the web app, take the `token` from the link and use the API.
+**Note:** Invitation and reset emails open `/accept-invitation` and `/reset-password` at the address in `App__PublicUrl`. Add these two pages to your UI. Without a UI, take the `token` from the link and use the API.
 
 ## Step 4: Check
 

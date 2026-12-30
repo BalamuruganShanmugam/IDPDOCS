@@ -66,6 +66,14 @@
     ]
   },
   {
+    "label": "Build your own UI",
+    "items": [
+      "build-your-ui/overview",
+      "build-your-ui/quick-start",
+      "build-your-ui/connect-your-ui"
+    ]
+  },
+  {
     "label": "API Integration Guide",
     "items": [
       "api/overview",

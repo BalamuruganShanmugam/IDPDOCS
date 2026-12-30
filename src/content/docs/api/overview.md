@@ -30,7 +30,7 @@ See [API sources](../user-guide/integrations/api-sources) for the screens.
 
 ## Using the server image without the web app
 
-You can run only the server image and use Bold IDP fully through its API. There are two kinds of requests:
+You can run only the server image and use Bold IDP through its API. To connect your own screens, start with [Build your own UI](../build-your-ui/overview). There are two kinds of requests:
 
 | Kind | Used for | How you sign in |
 |---|---|---|
@@ -43,7 +43,7 @@ Pages for setup and review:
 - [Set up an API source through the API](./api-source-setup)
 - [Review documents through the API](./review-api)
 
-Schemas and destinations are not covered yet. Set them up with the web app.
+Guides for schemas and destinations are not written yet. A new server already has 8 schemas, including Invoice. Until the guides are ready, find these requests in `/swagger` on your server, under `/schema-packages` and `/integrations/destinations`.
 
 ## Conventions
 

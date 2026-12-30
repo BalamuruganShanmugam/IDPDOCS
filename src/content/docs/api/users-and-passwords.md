@@ -77,7 +77,7 @@ Authorization: Bearer <token>
 
 Send the link to the user in a safe way. The `token` value in the link is what the next two requests need.
 
-**Note:** The link points to the web app page. With the server image alone, take the `token` from the link and use the requests below.
+**Note:** The link opens `/accept-invitation` at the address in `App__PublicUrl`. With your own UI, add that page: see [Connect your UI](../build-your-ui/connect-your-ui#step-4-add-the-two-pages-that-emails-link-to). Without a UI, take the `token` from the link and use the requests below.
 
 ## Check an invitation
 
