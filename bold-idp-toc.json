@@ -70,6 +70,7 @@
     "items": [
       "developer-guide/overview",
       "build-your-ui/quick-start",
+      "build-your-ui/samples",
       {
         "label": "Build your own UI",
         "items": [
@@ -82,6 +83,10 @@
           "build-your-ui/schemas",
           "build-your-ui/destinations",
           "build-your-ui/errors",
+          "build-your-ui/ai-and-variables",
+          "build-your-ui/sources",
+          "build-your-ui/dashboards",
+          "build-your-ui/go-live",
           "api/review-api",
           "api/users-and-passwords",
           "api/api-source-setup"

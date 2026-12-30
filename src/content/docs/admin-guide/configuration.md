@@ -148,7 +148,7 @@ The endpoint address shown for each API source is built from `App:PublicUrl`.
 | `Audit:Retention:RetentionYears` | 7 | How long audit records are kept. |
 | `Monitoring:StuckQueueThreshold / StuckWindowMinutes` | 100 / 10 | When a queue is reported as stuck. |
 
-AI settings (provider, model and API key) are set only in the app, under **Administration › AI**. There are no server settings for them.
+AI settings (provider, model and API key) are set in the app, under **Administration › AI**, or [through the API](../build-your-ui/ai-and-variables). There are no server settings for them.
 
 ## Fixed values
 
