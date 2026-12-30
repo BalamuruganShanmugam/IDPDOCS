@@ -150,6 +150,8 @@ export async function watchList(show) {
 
 Call `watchList` again after each upload.
 
+**Note:** `/documents/{documentId}/status` reports only the reading of the file. After a person approved or rejected the document, it still says `ReviewRequired`. Use `documentStatus` from the list instead.
+
 ## Step 5: Show the extracted fields
 
 ```js
@@ -170,7 +172,7 @@ export const getFields = (documentId) => api('GET', `/documents/${documentId}/fi
 ]
 ```
 
-`confidence` goes from 0 to 100. The list contains only fields that were found. To let a person correct values, use the [review requests](../api/review-api).
+`confidence` goes from 0 to 100. The list contains only fields that were found, with the values that were read from the file. Values that a person corrected are in the [download](#step-6-download-the-data). To let a person correct values, [build the review screen](./review-screen).
 
 ## Step 6: Download the data
 
@@ -243,5 +245,5 @@ The user needs the `Review.Manage` permission, which only the Tenant Administrat
 ## Next steps
 
 - [Show the document and highlight fields](./show-document)
-- [Review documents through the API](../api/review-api): build the screen where people check values.
+- [Build the review screen](./review-screen): let people check and approve values.
 - [Errors and rate limits](../api/errors)

@@ -134,7 +134,7 @@ Content-Type: application/json
 
 If you saved a draft first, use the `rowVersion` from the draft reply.
 
-**Response:** `200 OK` with `reviewStatus: "Approved"`. The data then goes to the document type's destinations.
+**Response:** `200 OK` with `reviewStatus: "Approved"` and the new `documentStatus`. The data then goes to the document type's destinations.
 
 **Common errors:**
 
@@ -178,7 +178,7 @@ Content-Type: application/json
 | `POST /api/v1/reviews/{reviewId}/validate` | Run the schema rules on unsaved changes. Saves nothing. |
 | `POST /api/v1/reviews/{reviewId}/schema` | Choose the document type, with `schemaName`. |
 | `GET /api/v1/reviews/stats` | Counts for the review queue. |
-| `GET /api/v1/reviews/{reviewId}/history` | What happened to the review. |
+| `GET /api/v1/reviews/{reviewId}/history` | What happened to the review. Needs Processing Supervisor or Tenant Administrator. |
 | `GET /api/v1/reviews/reviewers` | People a review can be assigned to. Needs Processing Supervisor or Tenant Administrator. |
 | `POST /api/v1/reviews/{reviewId}/assign` | Assign: `reviewerId`, `notes`, `rowVersion`. |
 | `POST /api/v1/reviews/{reviewId}/reassign` | Reassign: `toReviewerId`, `reason`, `notes`, `rowVersion`. |

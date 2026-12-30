@@ -224,5 +224,5 @@ Multiply the 0 to 1 values by 100 before you show them.
 
 ## Next steps
 
-- [Review documents through the API](../api/review-api): let a person correct and approve the values.
+- [Build the review screen](./review-screen): let a person correct and approve the values.
 - [Upload and track documents](./documents)

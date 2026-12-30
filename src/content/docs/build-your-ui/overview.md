@@ -91,5 +91,5 @@ Guides for schemas and destinations are not written yet. Until then, find these 
 3. [Sign-in and permissions](./sign-in): let people sign in.
 4. [Upload and track documents](./documents): build the document screens.
 5. [Show the document and highlight fields](./show-document): let people compare the values with the file.
-6. [Review documents](../api/review-api): build the review screen.
+6. [Build the review screen](./review-screen): let people correct, approve and reject.
 7. [Users and passwords](../api/users-and-passwords): invite people and give them roles.

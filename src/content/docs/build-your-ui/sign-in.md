@@ -45,7 +45,12 @@ export async function request(method, path, body) {
     sessionStorage.clear();
     window.location.assign('/sign-in');
   }
-  if (!response.ok) throw new Error(await errorMessage(response));
+  if (!response.ok) {
+    const error = new Error(await errorMessage(response.clone()));
+    error.status = response.status;
+    error.details = await response.json().catch(() => ({}));
+    throw error;
+  }
   return response;
 }
 
