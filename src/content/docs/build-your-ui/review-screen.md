@@ -326,7 +326,7 @@ export async function changeType(documentId, documentType, reason) {
 - **What happens:** The server matches the text to the other schema and opens a new review. Go back to the list of reviews. The new review has another `reviewId`.
 - **The document is never approved automatically** after this. A person must check it.
 
-**Caution:** This request does not check the lock. If someone else is working on the review, they lose their changes. Offer it only to the person who holds the lock, inside the review screen.
+**Note:** While someone else holds the lock, the server refuses the change with `423`. The name of that person is in `error.details.lockedByName`. The person who holds the lock can change the type, but loses the values that were not saved. Ask them to confirm it.
 
 **Check:** Open the review of `invoice-missing-values.pdf` and call `changeType(documentId, 'Purchase Order', 'Wrong type')`. A few seconds later, the list shows the document with the type **Purchase Order**.
 

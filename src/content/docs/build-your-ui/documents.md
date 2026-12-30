@@ -238,7 +238,7 @@ export const reprocessMany = (target, readAgain = false) =>
 - **`readAgain`:** With `false`, the server uses the text that it already has. This is faster and enough after a schema change. With `true`, it reads the files again.
 - **The answer** has `queued` with the document IDs, and `skipped` with a `reason` for each document. Approved documents are always skipped.
 
-**Caution:** A waiting review is replaced by a new one. Corrections that someone saved as a draft are lost.
+**Caution:** A waiting review is replaced by a new one, also while someone is working on it. Their corrections are lost, also those saved as a draft.
 
 ## Step 8: Send an older document to a new destination
 
