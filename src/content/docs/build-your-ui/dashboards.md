@@ -225,7 +225,7 @@ The last line updates the numbers every 30 seconds while the page is visible. Th
 
 **Check:**
 
-1. Upload `invoice-complete.pdf` and `invoice-missing-values.pdf` from the sample files, and wait about 10 seconds. **Documents today** goes up by 2, and **Waiting for review** by 1.
+1. Upload a clear invoice, and one without a date and a vendor name. Wait about 10 seconds. **Documents today** goes up by 2, and **Waiting for review** by 1.
 2. Under **Where documents are now**, **Review** also went up by 1.
 3. Click **Download**. You get `error-log.csv`.
 4. Sign in as a **Document Processor**. The numbers are shown, but the chart and the errors are hidden.

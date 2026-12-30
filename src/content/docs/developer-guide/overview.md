@@ -25,14 +25,9 @@ You can use the Bold IDP server from your own code in two ways. Choose the one t
 
 **Caution:** Never put an API key in browser code. Anyone who opens the page can read it.
 
-## See it work first
-
-[Run the sample app](../build-your-ui/quick-start) starts the server and a small web page on your computer. You upload an invoice and approve it, without writing code.
-
 ## What is in this guide
 
 | Section | Contents |
 |---|---|
-| **Run the sample app** and **Sample applications** | A working example to try and copy from |
 | **Build your own UI** | Connect your pages and sign people in, build the document and review screens, build the setup screens, and go live |
 | **Send documents from a program** | API keys, uploads, limits, error codes, and changing keys |

@@ -37,6 +37,9 @@ const redirectMap: Record<string, string> = {
   // Watched folders are hidden in this release
   "/user-guide/integrations/watched-folders": "/user-guide/integrations/overview",
   "/admin-guide/sources/watched-folders": "/user-guide/integrations/overview",
+  // Sample app pages removed
+  "/build-your-ui/quick-start": "/build-your-ui/connect-your-ui",
+  "/build-your-ui/samples": "/build-your-ui/overview",
   // Merged into Analytics and monitoring
   "/user-guide/analytics": "/user-guide/analytics-and-monitoring",
   "/user-guide/monitor": "/user-guide/analytics-and-monitoring",

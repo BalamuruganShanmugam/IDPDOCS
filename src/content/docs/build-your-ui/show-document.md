@@ -166,7 +166,7 @@ export async function openDocument(documentId) {
 }
 ```
 
-**Check:** upload `invoice-complete.pdf` from the [sample app](./quick-start) and open it. Click **InvoiceNumber**. A yellow box appears around `INV-1001`.
+**Check:** upload an invoice and open it. Click **InvoiceNumber**. A yellow box appears around the invoice number in the document.
 
 ## Positions in the review screen
 

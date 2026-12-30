@@ -76,7 +76,7 @@ The newest document comes first. Each item has these fields, and some more:
 ```json
 {
   "documentId": "dd766447-71e4-4c98-9686-ceb730f6fbd4",
-  "displayFileName": "invoice-missing-values.pdf",
+  "displayFileName": "invoice.pdf",
   "documentType": "Invoice",
   "documentStatus": "ReviewRequired",
   "extractionConfidence": 96,

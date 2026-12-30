@@ -11,18 +11,62 @@ You will connect your own web pages to the Bold IDP server. When you finish, a p
 
 ## Before you start
 
-- A running Bold IDP server. The [sample app](./quick-start) gives you one, or see [Install the server](./go-live#install-the-server).
-- If you use the server from the sample app, open its port to your computer. In the sample's `compose.yaml`, add the last two lines under `server`, then run `docker compose up` again:
-
-  ```yaml
-  services:
-    server:
-      image: ${BOLD_IDP_IMAGE:?Set BOLD_IDP_IMAGE in .env}
-      ports:
-        - "127.0.0.1:8080:8080"
-  ```
-
+- A running Bold IDP server. To run one for development, follow [Start the server on your computer](#start-the-server-on-your-computer). For a test or real installation, see [Install the server](./go-live#install-the-server).
 - The address people will use to open your UI, for example `https://documents.example.com`.
+
+## Start the server on your computer
+
+Skip this part if you already have a running server.
+
+You need [Docker Desktop](https://docs.docker.com/get-started/get-docker/), and the name and tag of the Bold IDP server image on Docker Hub. Ask your Bold IDP contact if you do not have them.
+
+1. Create a secret key. The server uses it to protect saved passwords and does not start without one. Run the command and copy the text it prints.
+
+   Windows PowerShell:
+
+   ```powershell
+   $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)
+   ```
+
+   macOS or Linux:
+
+   ```bash
+   openssl rand -base64 32
+   ```
+
+2. In a new folder, save this as `compose.yaml`. Replace each value in `<…>`:
+
+   ```yaml
+   services:
+     server:
+       image: "<server image>:<tag>"
+       ports:
+         - "127.0.0.1:8080:8080"
+       environment:
+         Database__Provider: InMemory
+         Integrations__SecretEncryptionKey: "<your secret key>"
+         App__PublicUrl: http://localhost:5173
+         Identity__BootstrapAdmin__Name: Administrator
+         Identity__BootstrapAdmin__Email: "<your email>"
+         Identity__BootstrapAdmin__Password: "<a new password>"
+         Syncfusion__LicenseKey: ""
+   ```
+
+   The password needs at least 8 characters, with a letter and a number. Do not use `$` in it, because Docker Compose reads that as a variable. The licence key is optional. Without it, extracted text can contain trial messages.
+
+3. In that folder, start the server:
+
+   ```bash
+   docker compose up -d
+   ```
+
+**Check:** open `http://localhost:8080/health/ready`. It shows `Healthy` or `Degraded`. Both are fine. The first start can take a few minutes. If nothing answers, run `docker compose logs server` and read the last lines.
+
+You can sign in with the email and password from `compose.yaml`.
+
+**Caution:** `compose.yaml` contains secrets. Do not share it or add it to Git.
+
+**Note:** This server keeps its data in memory. When the container is stopped or restarted, the documents and users are gone. Use it only for development.
 
 ## Step 1: Choose how the browser reaches the server
 
@@ -52,7 +96,7 @@ The server uses this address for:
 - the website that may call it from a browser;
 - the addresses it shows for API sources, and the return address for mailbox sign-in.
 
-In the sample app, this setting is in `compose.yaml`. Restart the server after you change it.
+If you started the server with `compose.yaml`, change the setting there and run `docker compose up -d` again. Otherwise, restart the server after you change it.
 
 ## Step 3: Connect
 
@@ -103,8 +147,6 @@ server {
 Replace `server:8080` with the address of your Bold IDP server.
 
 **Important:** Keep the `X-Forwarded-For` line. The server limits sign-in attempts for each address. Without this line, all your users count as one.
-
-**Without nginx or Vite:** the sample contains a small Node.js web server that does the same. See [`server.js`](https://github.com/BalamuruganShanmugam/bold-idp-samples/blob/main/01-quickstart/server.js).
 
 In your code, call the API without a host name:
 

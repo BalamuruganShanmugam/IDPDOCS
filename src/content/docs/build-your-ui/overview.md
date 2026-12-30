@@ -10,8 +10,6 @@ sidebar:
 
 You can run the Bold IDP **server** without the Bold IDP web app, and build your own screens in any language or framework. The server reads the documents. Your UI talks to it through its API.
 
-**New here?** [Run the sample app](./quick-start) first, so you can see everything work before you write code.
-
 ## How it fits together
 
 ```text
@@ -72,7 +70,7 @@ A new server already has 8 schemas, including Invoice, so you do not have to cre
 
 ## What your UI can use
 
-Your UI can use every operation that the Bold IDP web app uses. To browse them, open `/swagger` on the server, for example `http://localhost:8080/swagger`. The sample app keeps this port closed. [Connect your UI](./connect-your-ui#before-you-start) shows how to open it.
+Your UI can use every operation that the Bold IDP web app uses. To browse them, open `/swagger` on the server, for example `http://localhost:8080/swagger`.
 
 **Important:** These operations also appear in Swagger, but they return sample data and are not supported. Do not use them.
 
@@ -87,7 +85,7 @@ Your UI can use every operation that the Bold IDP web app uses. To browse them, 
 
 | When | How |
 |---|---|
-| You try it or develop | On your own computer, with the [sample app](./quick-start). It gets the server image from Docker Hub and keeps the data in memory |
+| You try it or develop | On your own computer, with Docker. The data is kept in memory. See [Start the server on your computer](./connect-your-ui#start-the-server-on-your-computer) |
 | People use it | On a server, with a database and HTTPS. Follow the existing deployment pages, without the Bold IDP web app. [Install the server](./go-live#install-the-server) shows which page to use and what to leave out |
 
 ## Next steps
@@ -120,4 +118,6 @@ Follow the pages in this order. The menu has the same groups.
 
 - [Go-live checklist](./go-live): get ready for real work.
 
-To copy from working code, see [Sample applications](./samples).
+**Using React, Angular or Vue?** The code in these pages is plain JavaScript. The files that only send requests, such as `api.js`, work without a change. Replace only the code that builds the page.
+
+**Using another language, such as C# or Python?** Send the same requests. Open `/swagger` on the server to see each one.

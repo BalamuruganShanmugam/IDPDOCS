@@ -17,7 +17,7 @@ You need this page only if the server should push data to other systems. To read
 - To set up destinations, the user is a **Schema Designer** or a **Tenant Administrator** (permissions `Integrations.Read` and `Integrations.Manage`).
 - To see deliveries, the user needs `Review.Read`. To retry one, the user needs `Review.Manage`, which only the **Tenant Administrator** has. Use a Tenant Administrator for this example.
 - You have `api.js` from [Sign-in and permissions](./sign-in#step-1-create-a-helper-for-all-requests).
-- You have the [sample app](./quick-start) running, or your own Docker Compose setup.
+- Your server runs with Docker Compose. See [Start the server on your computer](./connect-your-ui#start-the-server-on-your-computer).
 
 ## How it works
 
@@ -347,7 +347,7 @@ Call `refresh()` when the user opens the screen.
 **Check:**
 
 1. Enter a name and the address `http://receiver:3200/documents`. Click **Test**, then **Save**.
-2. Upload `invoice-complete.pdf` from the sample files. Wait about 30 seconds and click **Refresh**. The delivery is **Delivered**, and the receiver has printed the invoice.
+2. Upload a clear invoice that is approved without a person. Wait about 30 seconds and click **Refresh**. The delivery is **Delivered**, and the receiver has printed the invoice.
 3. Stop the receiver with `docker compose stop receiver` and upload the invoice again. After about 2 minutes, the delivery is **Failed**. **History** shows why.
 4. Run `docker compose start receiver`, then click **Retry**. After about 30 seconds, the delivery is **Delivered**.
 

@@ -18,7 +18,7 @@ Work through this list before people use your UI for real work. Do it first on a
 
 ## Install the server
 
-The [sample app](./quick-start) runs only on your own computer. For a test or real installation, use the existing deployment pages. They install the server **and** the Bold IDP web app, so leave out or replace the web app:
+The server from [Connect your UI](./connect-your-ui#start-the-server-on-your-computer) is only for development on your own computer. For a test or real installation, use the existing deployment pages. They install the server **and** the Bold IDP web app, so leave out or replace the web app:
 
 | Page | Use it for | What you do differently |
 |---|---|---|
@@ -36,7 +36,7 @@ In the Azure example, your UI image must send its pages on port 80. The `https` 
 
 ## Step 1: Keep your data
 
-The sample app keeps its data in memory, so a restart deletes it. For real use, set these on the server container:
+The development server keeps its data in memory, so a restart deletes it. For real use, set these on the server container:
 
 | Setting | Value |
 |---|---|
@@ -122,8 +122,8 @@ Back up these three together: the **database**, the **document files**, and the 
 
 | Try this | What must happen |
 |---|---|
-| Upload `invoice-complete.pdf` from the sample files | It is approved without a person |
-| Upload `invoice-missing-values.pdf` | It waits in your review screen. You can fill in the values and approve it |
+| Upload a clear invoice with a number, date, vendor name and total | It is approved without a person |
+| Upload an invoice without a date and a vendor name | It waits in your review screen. You can fill in the values and approve it |
 | Upload a Word file | A clear message. Only PDF, PNG and JPG are accepted |
 | Open the same review in two browsers with two users | The second user sees who is working on it |
 | Sign in as a reviewer | Menus the reviewer may not use are hidden |

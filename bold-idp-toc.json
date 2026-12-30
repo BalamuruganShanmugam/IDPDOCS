@@ -69,8 +69,6 @@
     "label": "Developer Guide",
     "items": [
       "developer-guide/overview",
-      "build-your-ui/quick-start",
-      "build-your-ui/samples",
       {
         "label": "Build your own UI",
         "items": [

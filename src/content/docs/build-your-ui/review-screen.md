@@ -13,7 +13,7 @@ You will build the screen where a person checks a document that the server was n
 
 - The user has the `Review.Read` and `Review.Work` permissions. See [Sign-in and permissions](./sign-in#step-4-show-only-what-the-user-may-use).
 - You have `api.js` from [Sign-in and permissions](./sign-in#step-1-create-a-helper-for-all-requests) and `viewer.js` from [Show the document and highlight fields](./show-document).
-- A document waits for review. Upload `invoice-missing-values.pdf` from the [sample app](./quick-start) to get one.
+- A document waits for review. To get one, upload an invoice that has no date and no vendor name. You can write a short one in a text editor such as Word and save it as PDF.
 
 To look up a single request or field, see [Review requests](../api/review-api).
 
@@ -276,7 +276,7 @@ $('close').onclick = async () => {
 
 **Check:**
 
-1. Open the review of `invoice-missing-values.pdf` and click **Approve**. You see that **InvoiceDate** and **VendorName** have no value.
+1. Open the review of the invoice without a date and a vendor name, and click **Approve**. You see that **InvoiceDate** and **VendorName** have no value.
 2. Click into **InvoiceNumber**. Its place is marked in the document.
 3. Enter `2026-12-01` and `Contoso Ltd`, then click **Approve**. You see **Approved.**
 4. Open another review in two browser tabs. The second tab shows who is working on it.
@@ -328,7 +328,7 @@ export async function changeType(documentId, documentType, reason) {
 
 **Note:** While someone else holds the lock, the server refuses the change with `423`. The name of that person is in `error.details.lockedByName`. The person who holds the lock can change the type, but loses the values that were not saved. Ask them to confirm it.
 
-**Check:** Open the review of `invoice-missing-values.pdf` and call `changeType(documentId, 'Purchase Order', 'Wrong type')`. A few seconds later, the list shows the document with the type **Purchase Order**.
+**Check:** Open the review of an invoice and call `changeType(documentId, 'Purchase Order', 'Wrong type')`. A few seconds later, the list shows the document with the type **Purchase Order**.
 
 ## Handle errors
 
