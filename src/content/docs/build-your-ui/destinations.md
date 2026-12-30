@@ -73,7 +73,7 @@ docker compose up -d
 docker compose logs -f receiver
 ```
 
-**Important:** The server refuses addresses on a private network until you list them as `name:port`. It always refuses `localhost`. See [Servers on a private network](../admin-guide/configuration#servers-on-a-private-network).
+**Important:** The server refuses addresses on a private network until you list them as `name:port`. That is what `Rest__AllowedPrivateServers__0` does. `__0` is the first server in the list. For a second one, add `__1`. It always refuses `localhost`. See [Servers on a private network](../admin-guide/configuration#servers-on-a-private-network).
 
 ## Step 2: Test and save a destination
 
@@ -478,7 +478,7 @@ Do not use these parts of the API. They do not work yet: `POST /integrations/des
 
 | You see | Cause and fix |
 |---|---|
-| **This server is on a private network. Ask an administrator to allow it.** | Add `name:port` to `Rest__AllowedPrivateServers__0` or `Sftp__AllowedPrivateServers__0`, exactly as in the address, and restart the server |
+| **This server is on a private network. Ask an administrator to allow it.** | Add `name:port` to `Rest__AllowedPrivateServers__0` or `Sftp__AllowedPrivateServers__0`, exactly as in the address, and restart the server. See [Servers on a private network](../admin-guide/configuration#servers-on-a-private-network) |
 | **This server address is not allowed.** | The address is `localhost` or another address that is always refused. In Docker, use the service name, such as `receiver` |
 | `400` when you save a REST or SFTP destination | The server checks the connection first. The message says what failed |
 | `400`, **The address or user name changed…** | Ask the user for the password or token again |

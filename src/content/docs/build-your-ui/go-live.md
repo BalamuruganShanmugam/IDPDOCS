@@ -47,7 +47,7 @@ The development server keeps its data in memory, so a restart deletes it. For re
 | `Integrations__SecretEncryptionKey` | Your secret key. Create a new one for the real installation, and keep a copy outside the server |
 | `Syncfusion__LicenseKey` | Your licence key. Without it, values can contain trial text |
 
-[Deploy with Docker](../admin-guide/deployment/docker) shows a complete command.
+[Deploy with Docker](../admin-guide/deployment/docker) shows a complete command. The [Configuration reference](../admin-guide/configuration) explains every setting and its default value.
 
 **Caution:** If you lose the secret key, every saved secret must be entered again.
 
@@ -81,7 +81,7 @@ Everything in your pages can be read by the people who open them.
 
 ## Step 4: Replace the first administrator
 
-The settings `Identity__BootstrapAdmin__…` create the first administrator. They contain a password, so remove them:
+The settings `Identity__BootstrapAdmin__Name`, `…__Email` and `…__Password` create the [first administrator](../admin-guide/configuration#first-administrator-and-email). They contain a password, so remove them:
 
 1. Sign in as the first administrator.
 2. Invite a real administrator with your own user screen or the API. See [Users and passwords](../api/users-and-passwords).
@@ -93,7 +93,15 @@ The settings `Identity__BootstrapAdmin__…` create the first administrator. The
 
 ## Step 5: Set up emails
 
-Set `Email__Host`, `Email__Username` and `Email__Password`, so that invitations and password resets are sent. See the [Configuration reference](../admin-guide/configuration#first-administrator-and-email).
+Set these on the server container, so that invitations and password resets are sent:
+
+| Setting | Value |
+|---|---|
+| `Email__Host` | Your mail server, for example `smtp.office365.com` |
+| `Email__Username` | The email address that signs in. The emails are also sent from it |
+| `Email__Password` | Its password. Microsoft 365 and Gmail need an app password |
+
+The server uses port 587. To change it, set `Email__Port`. See the [Configuration reference](../admin-guide/configuration#first-administrator-and-email).
 
 **Check:** invite yourself with a second email address. The link in the email opens your page `/accept-invitation`, and you can set a password. Then try **Forgot password**. Its link opens your page `/reset-password`.
 

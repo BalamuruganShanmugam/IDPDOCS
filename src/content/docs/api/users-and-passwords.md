@@ -76,7 +76,7 @@ Authorization: Bearer <token>
 
 Send the link to the user in a safe way.
 
-**Note:** The link opens `/accept-invitation` at the address in `App__PublicUrl`. With your own UI, [add that page](../build-your-ui/sign-in#step-5-add-the-invitation-page). Without a UI, take the `token` from the link and use the [requests without sign-in](#requests-without-sign-in).
+**Note:** The link opens `/accept-invitation` at the address in the server setting [`App__PublicUrl`](../admin-guide/configuration#web-app-address). With your own UI, [add that page](../build-your-ui/sign-in#step-5-add-the-invitation-page). Without a UI, take the `token` from the link and use the [requests without sign-in](#requests-without-sign-in).
 
 ## Get a password reset link yourself
 

@@ -19,6 +19,35 @@ The key works only for its own API source. Bold IDP does not store the key itsel
 
 **Caution:** Never put the key in browser code or in Git.
 
+### Save the key on your computer
+
+The examples in this guide do not contain the key. They read it from an environment variable, a value that your terminal keeps and gives to the programs you start in it.
+
+| Variable | Value | Needed |
+|---|---|---|
+| `BOLDIDP_API_KEY` | The API key, which starts with `bdi_` | Always |
+| `BOLDIDP_HMAC_SECRET` | The HMAC secret, which starts with `bdi_hs_` | Only when [signing](#hmac-request-signing) is on |
+
+Set them before you run an example. In macOS, Linux or Git Bash:
+
+```bash
+export BOLDIDP_API_KEY="bdi_…"
+export BOLDIDP_HMAC_SECRET="bdi_hs_…"
+```
+
+In Windows PowerShell:
+
+```powershell
+$env:BOLDIDP_API_KEY = "bdi_…"
+$env:BOLDIDP_HMAC_SECRET = "bdi_hs_…"
+```
+
+They are gone when you close the terminal. On a real server, set them where your program runs, for example in its Docker or service settings, or read them from a vault.
+
+You choose these names yourself. They are used only by your program and are not settings of the Bold IDP server.
+
+**Note:** On Windows, run the cURL examples in Git Bash. They do not work in PowerShell.
+
 ## HMAC request signing
 
 You need this only when **Require HMAC signature** is on for the source. Each upload then also has a **signature**. It proves two things: the request comes from someone who has the secret, and nobody changed it on the way.

@@ -16,7 +16,7 @@ You need this page only if documents arrive by email or on an SFTP server. For u
 
 - The user is a **Schema Designer** or a **Tenant Administrator** (`Integrations.Read` to view, `Integrations.Manage` to change).
 - You have `api.js` from [Sign-in and permissions](./sign-in#step-1-create-a-helper-for-all-requests). If you copied it some time ago, copy it again. The older one hides the result of a failed test.
-- `ApiIntake__DataProtectionKeysPath` is set on the server. It keeps saved passwords readable after a restart.
+- `ApiIntake__DataProtectionKeysPath` is set on the server. It is a folder for the keys that protect saved passwords, so that they stay readable after a restart. See [Keys and licence](../admin-guide/configuration#keys-and-licence).
 - For **SFTP**: the host, user name, and password or private key.
 - For **IMAP**: the mail server, user name and password.
 - For **Microsoft 365 and Gmail**: an administrator has registered an app once. See [Microsoft 365](../admin-guide/email/microsoft-365) or [Gmail](../admin-guide/email/gmail).
@@ -215,7 +215,7 @@ Add the other settings from Step 4. For a shared mailbox, set `mailboxAddress` t
 
 This works only when:
 
-- `App__PublicUrl` is the address of **your UI**, and your web server forwards `/api`. Microsoft and Google send the user back to `<App__PublicUrl>/api/v1/email-sources/oauth/microsoft/callback` (or `google`).
+- [`App__PublicUrl`](../admin-guide/configuration#web-app-address) is the address of **your UI**, and your web server forwards `/api`. Microsoft and Google send the user back to `<App__PublicUrl>/api/v1/email-sources/oauth/microsoft/callback` (or `google`).
 - That address is registered in the app at Microsoft or Google.
 
 `GET /email-sources/settings` says in `providers` whether `Microsoft365` and `Gmail` are ready. Hide the button when the value is `false`. Ignore the value of `Imap`: IMAP needs no preparation.
@@ -389,7 +389,7 @@ In the activity list, `from` is the sender of the email. For SFTP, it is the pat
 | Message or problem | Cause and fix |
 |---|---|
 | **This server is on a private network…** | The SFTP address is internal, such as `10.…` or `192.168.…`. Add it to `Sftp__AllowedPrivateServers__0` on the server |
-| **… is not an allowed IMAP server address.** | The mail server is internal. Set `EmailIntake__Imap__AllowPrivateHosts` to `true` |
+| **… is not an allowed IMAP server address.** | The mail server is internal. Set `EmailIntake__Imap__AllowPrivateHosts` to `true` on the server. See [Email sources](../admin-guide/configuration#email-sources) |
 | **The host, port or user name changed. Enter the password again.** | A saved password is never sent to another server. Send it with the update |
 | **Another SFTP source already uses this name.** | Choose another name |
 | **… sign-in is not configured.** | Set the client ID and secret on the server. See [Microsoft 365](../admin-guide/email/microsoft-365) or [Gmail](../admin-guide/email/gmail) |

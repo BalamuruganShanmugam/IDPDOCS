@@ -6,6 +6,7 @@ description: "Send one document, get its ID at once, and read the results when p
 ## Before you start
 
 - You have the endpoint and the API key of an API source. See [Before you start](./overview#before-you-start).
+- The key is saved in the variable `BOLDIDP_API_KEY`, which the examples read. See [Save the key on your computer](./authentication#save-the-key-on-your-computer).
 - You have a PDF, JPG or PNG file.
 
 ## Step 1: Send the file

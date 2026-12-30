@@ -7,7 +7,7 @@ You can send up to 20 files in one request. Each file becomes its own document.
 
 ## Send the files
 
-Repeat the `file` form field for each file. `externalReference` and `Idempotency-Key` are optional, and are for the whole request.
+Repeat the `file` form field for each file. `externalReference` and `Idempotency-Key` are optional, and are for the whole request. The example reads the API key from the variable `BOLDIDP_API_KEY`. See [Save the key on your computer](./authentication#save-the-key-on-your-computer).
 
 ```bash
 curl -X POST "https://idp.example.com/api/v1/inbound/src_XXXXXXXXXXXXXXXXXXXXXXXX" \

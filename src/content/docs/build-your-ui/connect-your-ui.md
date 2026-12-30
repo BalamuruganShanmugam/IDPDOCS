@@ -52,7 +52,19 @@ You need [Docker Desktop](https://docs.docker.com/get-started/get-docker/), and 
          Syncfusion__LicenseKey: ""
    ```
 
-   The password needs at least 8 characters, with a letter and a number. Do not use `$` in it, because Docker Compose reads that as a variable. The licence key is optional. Without it, extracted text can contain trial messages.
+   What each line means:
+
+   | Line | What it does |
+   |---|---|
+   | `image` | The Bold IDP server image and its tag |
+   | `ports` | Opens the server at `http://localhost:8080`, only on your computer |
+   | `Database__Provider` | Where data is stored. `InMemory` needs no database, but loses everything on a restart. See [Database and storage](../admin-guide/configuration#database-and-storage) |
+   | `Integrations__SecretEncryptionKey` | The secret key from step 1. See [Keys and licence](../admin-guide/configuration#keys-and-licence) |
+   | `App__PublicUrl` | The address of **your UI**. `http://localhost:5173` is the usual address of a Vite development server. See [Step 2](#step-2-tell-the-server-your-address) |
+   | `Identity__BootstrapAdmin__Name`, `…__Email`, `…__Password` | The first administrator, created when the server starts. The password needs at least 8 characters, with a letter and a number. Do not use `$` in it, because Docker Compose reads that as a variable. See [First administrator and email](../admin-guide/configuration#first-administrator-and-email) |
+   | `Syncfusion__LicenseKey` | Optional. Your licence key. Without it, extracted text can contain trial messages. See [Keys and licence](../admin-guide/configuration#keys-and-licence) |
+
+   For every other setting, see the [Configuration reference](../admin-guide/configuration). It writes names with `:`, such as `Database:Provider`. In `compose.yaml`, write `__` (two underscores) instead: `Database__Provider`.
 
 3. In that folder, start the server:
 
@@ -167,7 +179,7 @@ Cors__AllowedOrigins__0=http://localhost:5173
 Cors__AllowedOrigins__1=https://test.example.com
 ```
 
-Write each address without a path and without a `/` at the end. A wildcard (`*`) is not accepted.
+`__0` is the first address in the list and `__1` the second. Write each address without a path and without a `/` at the end. A wildcard (`*`) is not accepted. See [Web app address](../admin-guide/configuration#web-app-address).
 
 In your code, use the full address of the server:
 

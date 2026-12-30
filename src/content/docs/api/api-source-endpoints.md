@@ -34,7 +34,7 @@ sidebar:
 
 ## Complete examples (signed)
 
-Each example reads `BOLDIDP_API_KEY` and `BOLDIDP_HMAC_SECRET` from environment variables. Without signing, leave out the timestamp and signature lines.
+Each example reads `BOLDIDP_API_KEY` and `BOLDIDP_HMAC_SECRET` from environment variables. See [Save the key on your computer](./authentication#save-the-key-on-your-computer). Without signing, leave out the timestamp and signature lines.
 
 ### cURL (bash)
 
