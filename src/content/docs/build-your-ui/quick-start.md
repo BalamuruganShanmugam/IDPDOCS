@@ -100,7 +100,7 @@ The first start downloads the images, so it can take a few minutes.
 
 Press `Ctrl+C` in the terminal.
 
-**Note:** This sample keeps its data in memory. When you stop it, the documents and users are gone. For real use, set up a database. See [Database and storage](../admin-guide/configuration#database-and-storage).
+**Note:** This sample keeps its data in memory. When you stop it, the documents and users are gone. It is only for trying things out on your own computer. For real use, see [Install the server](./go-live#install-the-server).
 
 ## What the page did
 

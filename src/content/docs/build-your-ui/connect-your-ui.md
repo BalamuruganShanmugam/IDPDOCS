@@ -11,7 +11,7 @@ You will connect your own web pages to the Bold IDP server. When you finish, a p
 
 ## Before you start
 
-- A running Bold IDP server. The [sample app](./quick-start) gives you one, or see [Deploy with Docker](../admin-guide/deployment/docker).
+- A running Bold IDP server. The [sample app](./quick-start) gives you one, or see [Install the server](./go-live#install-the-server).
 - If you use the server from the sample app, open its port to your computer. In the sample's `compose.yaml`, add the last two lines under `server`, then run `docker compose up` again:
 
   ```yaml

@@ -83,6 +83,13 @@ Your UI can use every operation that the Bold IDP web app uses. To browse them, 
 | `/api/v1/tenants/…` | `/api/v1/auth/session` |
 | `/api/v1/admin/summary`, `/admin/health` | `/health/ready` |
 
+## Where the server runs
+
+| When | How |
+|---|---|
+| You try it or develop | On your own computer, with the [sample app](./quick-start). It gets the server image from Docker Hub and keeps the data in memory |
+| People use it | On a server, with a database and HTTPS. Follow the existing deployment pages, without the Bold IDP web app. [Install the server](./go-live#install-the-server) shows which page to use and what to leave out |
+
 ## Next steps
 
 Follow the pages in this order. The menu has the same groups.

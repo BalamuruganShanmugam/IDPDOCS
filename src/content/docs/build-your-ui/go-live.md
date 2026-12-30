@@ -13,8 +13,26 @@ Work through this list before people use your UI for real work. Do it first on a
 ## Before you start
 
 - Your UI works with the server on a test installation. See [Connect your UI](./connect-your-ui).
-- You can change the settings of the server container and restart it. The server reads its settings only when it starts.
+- The server runs on the test installation. See [Install the server](#install-the-server). You can change its settings and restart it, because it reads them only when it starts.
 - You have a PostgreSQL or SQL Server database.
+
+## Install the server
+
+The [sample app](./quick-start) runs only on your own computer. For a test or real installation, use the existing deployment pages. They install the server **and** the Bold IDP web app, so leave out or replace the web app:
+
+| Page | Use it for | What you do differently |
+|---|---|---|
+| [Deploy with Docker](../admin-guide/deployment/docker) | Any computer with Docker | **Step 1:** skip it, because you get the server image from Docker Hub. **Step 2:** use the name of that image instead of `boldidp-api`. **Step 3:** skip it, and start your own UI instead |
+| [Deploy on an Azure Linux VM](../admin-guide/deployment/azure-linux-vm) | A complete example with HTTPS and a database | **Step 4:** you need only the server image. **Step 6:** under `web`, use the image of your own UI. **Step 8:** sign in with your own UI |
+
+Your web server must reach the server container:
+
+- **Your web server runs in Docker too:** put both containers in the same Docker network. Docker Compose does this for you.
+- **Your web server runs directly on the same computer:** add `-p 127.0.0.1:8080:8080` to the `docker run` command of the server.
+
+In the Azure example, your UI image must send its pages on port 80. The `https` container already forwards `/api` to the server, so your image does not have to.
+
+**Check:** `/health/ready` on the server answers `Healthy` or `Degraded`, and you can sign in with your own UI.
 
 ## Step 1: Keep your data
 

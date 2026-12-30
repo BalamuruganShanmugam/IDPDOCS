@@ -56,9 +56,9 @@ Both containers must be on the same Docker network. `BOLDIDP_API_UPSTREAM` is th
 
 ## Run only the server image
 
-You can skip Step 3 and use your own UI, or only the API. For a first try with a sample page, [run the sample app](../../build-your-ui/quick-start).
+You can skip Step 3 and use your own UI, or only the API. For a first try with a sample page, [run the sample app](../../build-your-ui/quick-start). For all differences, see [Install the server](../../build-your-ui/go-live#install-the-server).
 
-1. Start the server as in Step 2. Set `App__PublicUrl` to the address of your own UI.
+1. Start the server as in Step 2, with the server image from Docker Hub. You do not need Step 1. Set `App__PublicUrl` to the address of your own UI.
 2. Connect your UI to the server. See [Connect your UI](../../build-your-ui/connect-your-ui).
 3. Sign in with the first administrator through the API. See [Sign in without a UI](../../build-your-ui/sign-in#sign-in-without-a-ui).
 4. Invite users and create API sources through the API. See [Users and passwords through the API](../../api/users-and-passwords) and [Set up an API source through the API](../../api/api-source-setup).
