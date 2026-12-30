@@ -30,8 +30,8 @@ Put this in a file named `api.js`. It adds the token to each request, sends peop
 export const getToken = () => sessionStorage.getItem('token');
 
 // Sends a request and returns the raw response. Use it for files.
-export async function request(method, path, body) {
-  const headers = {};
+export async function request(method, path, body, extraHeaders = {}) {
+  const headers = { ...extraHeaders };
   if (getToken()) headers.Authorization = `Bearer ${getToken()}`;
   if (body && !(body instanceof FormData)) {
     headers['Content-Type'] = 'application/json';
@@ -55,8 +55,8 @@ export async function request(method, path, body) {
 }
 
 // Sends a request and returns the JSON answer.
-export async function api(method, path, body) {
-  const response = await request(method, path, body);
+export async function api(method, path, body, extraHeaders) {
+  const response = await request(method, path, body, extraHeaders);
   const text = await response.text();
   return text ? JSON.parse(text) : null;
 }

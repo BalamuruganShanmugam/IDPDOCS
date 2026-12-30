@@ -159,7 +159,7 @@ export async function reject(reason) {
 | `Validate` | The person looked at the value and it is right |
 | `Correct` | The person changed the value |
 
-**Important:** The server does not check that a date is a date, or that an amount is a number. It accepts any text. Check the format in your UI before you send it, for example with `<input type="date">`.
+A number field must hold a number, and a date field a date. Otherwise, the server refuses the draft and the approval with `422` and a message such as `Invoice Date must be a date. "x" is not a date.`
 
 ## Step 5: Release the lock
 
@@ -281,11 +281,6 @@ $('close').onclick = async () => {
 3. Enter `2026-12-01` and `Contoso Ltd`, then click **Approve**. You see **Approved.**
 4. Open another review in two browser tabs. The second tab shows who is working on it.
 
-## After the decision
-
-- **Status:** use the `documentStatus` from the reply, or load the document list again. Do not use `/documents/{documentId}/status` here. It reports only the reading of the file, and stays `ReviewRequired` after the review.
-- **Values:** to show the corrected values, use `/documents/{documentId}/export/json`. `/documents/{documentId}/fields` keeps the values that were read from the file.
-
 ## Handle errors
 
 The helper gives you `error.status` and `error.details`:
@@ -293,7 +288,7 @@ The helper gives you `error.status` and `error.details`:
 | Status | Meaning | What your UI should do |
 |---|---|---|
 | `409` | The review changed since you read it, it was already decided, or you do not hold the lock | Tell the person, then open the review again. Keep the values they typed, so they are not lost |
-| `422` | Required values are missing, or a rule of the schema fails | Show the messages next to their fields. Missing values are in `error.details.errors`, failed rules in `error.details.ruleIssues` |
+| `422` | A required value is missing, a value has the wrong type, or a rule of the schema fails | Show the messages next to their fields. Missing and wrong values are in `error.details.errors`, failed rules in `error.details.ruleIssues` |
 | `423` | Someone else holds the lock, or your lock ended | Show the values without letting the person change them |
 | `403` | The user does not have `Review.Work` | Do not show the buttons |
 

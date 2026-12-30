@@ -142,7 +142,8 @@ If you saved a draft first, use the `rowVersion` from the draft reply.
 |---|---|---|
 | 409 | The review is not locked (status is still `NeedsReview`), or someone changed it since you read it. | Lock it first, then use the latest `rowVersion`. |
 | 422 `ReviewIncomplete` | Required fields are empty or not checked. | Fill the fields listed in `errors`, for example `fields[TotalAmount]`. |
-| 422 `ValidationRulesFailed` | A schema rule fails. | Fix the value, or (if allowed) send `overrideReason`. |
+| 422 with `NotANumber` or `NotADate` in `errors` | A number field holds no number, or a date field no date. | Fix the values listed in `errors`. |
+| 422 `ValidationRulesFailed` | A schema rule fails. | Fix the values listed in `ruleIssues`, or (if allowed) send `overrideReason`. |
 | 423 | Someone else holds the lock. | Wait, or ask them to leave the review. |
 
 ## 4b. Reject

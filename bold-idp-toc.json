@@ -79,6 +79,7 @@
           "build-your-ui/documents",
           "build-your-ui/show-document",
           "build-your-ui/review-screen",
+          "build-your-ui/schemas",
           "api/review-api",
           "api/users-and-passwords",
           "api/api-source-setup"

@@ -150,8 +150,6 @@ export async function watchList(show) {
 
 Call `watchList` again after each upload.
 
-**Note:** `/documents/{documentId}/status` reports only the reading of the file. After a person approved or rejected the document, it still says `ReviewRequired`. Use `documentStatus` from the list instead.
-
 ## Step 5: Show the extracted fields
 
 ```js
@@ -172,7 +170,7 @@ export const getFields = (documentId) => api('GET', `/documents/${documentId}/fi
 ]
 ```
 
-`confidence` goes from 0 to 100. The list contains only fields that were found, with the values that were read from the file. Values that a person corrected are in the [download](#step-6-download-the-data). To let a person correct values, [build the review screen](./review-screen).
+`confidence` goes from 0 to 100. The list contains only fields that have a value. When a person corrected a value, you get the corrected one. To let a person correct values, [build the review screen](./review-screen).
 
 ## Step 6: Download the data
 
