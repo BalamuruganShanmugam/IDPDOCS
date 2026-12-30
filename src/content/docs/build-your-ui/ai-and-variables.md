@@ -47,7 +47,7 @@ export const deleteVariable = (id) => api('DELETE', `${PATH}/${id}`);
 
 You can use `env:NAME` for the API key of AI, for secrets of [destinations](./destinations), and for passwords of [email and SFTP sources](./sources).
 
-**Caution:** The server refuses to delete a variable that a **destination** uses. It does not check AI and sources. They stop working when their variable is deleted.
+**Note:** The server refuses to delete a variable that is still used by a destination, a source or the AI settings. The answer is `409`, and `referencedBy` lists where it is used. Choose another secret there first.
 
 ## Step 2: Read and save the AI settings
 
@@ -171,7 +171,7 @@ async function showVariables() {
     remove.type = 'button';
     remove.textContent = 'Delete';
     remove.onclick = () => run(async () => {
-      if (!confirm(`Delete ${item.name}? Everything that uses it stops working.`)) return;
+      if (!confirm(`Delete ${item.name}?`)) return;
       await deleteVariable(item.id);
       await showVariables();
     });

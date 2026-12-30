@@ -207,7 +207,7 @@ This works only when:
 
 `GET /email-sources/settings` says in `providers` whether `Microsoft365` and `Gmail` are ready. Hide the button when the value is `false`. Ignore the value of `Imap`: IMAP needs no preparation.
 
-When a source has the status `NeedsAttention`, let the user sign in again. Then send the new `connectionId` to `POST /email-sources/{id}/reconnect`.
+When a source has the status `NeedsAttention`, show `connectionError`. If the mail server could not be reached, the server keeps trying and the source becomes `Active` again by itself. If the sign-in was refused, let the user sign in again. Then send the new `connectionId` to `POST /email-sources/{id}/reconnect`.
 
 ## Step 6: Build the screen
 
@@ -364,11 +364,12 @@ Call `refresh()` when the user opens the screen.
 | `Paused` | `Paused` | It is not checked. Nothing is lost |
 | | `Draft` | It was saved, but never started |
 | | `Warning` | Several checks failed, or a file could not be moved. See `lastError` |
-| `NeedsAttention` | `Error` | It stopped. See `connectionError` or `lastError`. Correct the settings, then start it again |
+| `NeedsAttention` | | The sign-in was refused, or the mail server could not be reached 3 times in a row. See `connectionError` |
+| | `Error` | It stopped. See `lastError`. Correct the settings, then start it again |
 
 In the activity list, `from` is the sender of the email. For SFTP, it is the path of the file, and `subject` is always `SFTP`.
 
-**Important:** The status does not show every problem at once. An SFTP source stays `Running` after a first failed check, but the reason is in the activity list. An email source can stay `Active` when the mail server cannot be reached, for example because of a wrong server name. So always test first, and check that the first document arrives.
+**Important:** The status does not show every problem at once. After a first failed check, an SFTP source stays `Running` and an email source stays `Active`, but the reason is in the activity list. The status changes after 3 failed checks in a row. So always test first, and check that the first document arrives.
 
 ## If something goes wrong
 

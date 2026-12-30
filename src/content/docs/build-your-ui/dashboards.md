@@ -260,7 +260,7 @@ const { items, total } = await api('GET', '/admin/audit-logs?category=Security&p
 
 | Problem | Cause and fix |
 |---|---|
-| The error list shows **OCR Failed: The PDF has a text layer…** for good documents | This is not a problem. The PDF already contains text, so the server read it directly. You can hide these rows |
+| The error list has old entries **OCR Failed: The PDF has a text layer…** for good documents | An earlier server version wrote them. They are not a problem, and new ones are no longer added |
 | `403` | The user has no `Analytics.Read`. Show only the summary and the pipeline |
 | `422` with **range … is not supported** | Use `7d` or `30d`. Only the chart also accepts `6h` |
 | All percentages are empty | No document was finished or reviewed in this period |

@@ -44,6 +44,4 @@ The name cannot be changed. To rename a variable, create a new one and update th
 ## Delete a variable
 
 1. Click **Delete** next to the variable, then **Delete** again to confirm.
-2. If a destination still uses the variable, Bold IDP refuses to delete it and lists those destinations. Change them to use another secret first, then delete the variable.
-
-**Caution:** Sources and AI settings that use a deleted variable stop working until you choose another secret.
+2. If a destination, a source or the AI settings still use the variable, Bold IDP refuses to delete it and lists where it is used. Choose another secret there first, then delete the variable.

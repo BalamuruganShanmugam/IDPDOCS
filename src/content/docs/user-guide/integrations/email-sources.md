@@ -52,4 +52,5 @@ Send the mailbox an email with a PDF attachment. Within the check interval, it a
 | **Active** | Checked on schedule. | Nothing. |
 | **Paused** | Not checked. Mail stays in the mailbox. | Resume when ready. |
 | **Needs Attention** | The provider refused the saved sign-in: the password changed, access was removed, or the app's secret expired. | Edit the source and sign in again. Mail stays in the mailbox until then. |
+| **Needs Attention**, with *could not be found*, *could not be reached* or *did not answer* | The mail server could not be reached 3 times in a row. | Check the server name and port. After an outage, the source becomes **Active** again by itself. |
 
