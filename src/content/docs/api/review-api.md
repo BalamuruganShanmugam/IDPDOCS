@@ -177,7 +177,7 @@ Content-Type: application/json
 |---|---|
 | `POST /api/v1/reviews/{reviewId}/draft` | Save corrections without deciding. Same body as approve, without `overrideReason`. |
 | `POST /api/v1/reviews/{reviewId}/validate` | Run the schema rules on unsaved changes. Saves nothing. |
-| `POST /api/v1/reviews/{reviewId}/schema` | Choose the document type, with `schemaName`. |
+| `POST /api/v1/reviews/{reviewId}/schema` | Choose the schema when two or more fit almost equally well. Body: `schemaName`, `rowVersion`, `sessionId`, `lockGeneration`. See [Choose the schema when several fit](../build-your-ui/review-screen#choose-the-schema-when-several-fit). |
 | `GET /api/v1/reviews/stats` | Counts for the review queue. |
 | `GET /api/v1/reviews/{reviewId}/history` | What happened to the review. Needs Processing Supervisor or Tenant Administrator. |
 | `GET /api/v1/reviews/reviewers` | People a review can be assigned to. Needs Processing Supervisor or Tenant Administrator. |

@@ -198,6 +198,19 @@ const { connectionId, account } = await signInToMailbox('microsoft');
 const settings = { name: 'Invoices mailbox', type: 'Microsoft365', connectionId, account, mailboxAddress: account, folder: 'Inbox' };
 ```
 
+To let the user choose a folder instead of typing its name, get the list after the sign-in. The user needs the same permission as for adding a source. Add this to `sources.js`:
+
+```js
+// type is 'Microsoft365' or 'Gmail'. mailbox is only for a shared mailbox.
+export function listFolders(type, connectionId, account, mailbox) {
+  const query = new URLSearchParams({ type, connectionId, account });
+  if (mailbox) query.set('mailbox', mailbox);
+  return api('GET', `/email-sources/folders?${query}`);
+}
+```
+
+The answer is a list of names. In Gmail, these are the labels. For IMAP, let the user type the name. The test in Step 3 says whether the folder exists.
+
 Add the other settings from Step 4. For a shared mailbox, set `mailboxAddress` to its address.
 
 This works only when:

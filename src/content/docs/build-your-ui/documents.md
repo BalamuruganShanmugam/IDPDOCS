@@ -215,6 +215,31 @@ Process a document again after you changed a schema, or when reading failed for 
 
 **Caution:** Deleting is permanent. Ask the user to confirm it.
 
+### Process many documents again
+
+After you add or change a schema, you often want to process all waiting documents again. The user needs `Documents.Classify`:
+
+```js
+export const countForReprocess = async (scope) =>
+  (await api('GET', `/documents/reprocess/candidates?scope=${scope}`)).count;
+
+// target is { scope: 'notApproved' } or { documentIds: ['…'] }, up to 500 documents.
+export const reprocessMany = (target, readAgain = false) =>
+  api('POST', '/documents/reprocess', { ...target, reextract: readAgain });
+```
+
+| `scope` | Which documents |
+|---|---|
+| `notApproved` | All that are not approved yet |
+| `failed` | Those with the status `Failed` |
+| `unclassified` | Those for which no schema was found |
+
+- **Ask first.** Call `countForReprocess` and show the number, for example "Process 12 documents again?"
+- **`readAgain`:** With `false`, the server uses the text that it already has. This is faster and enough after a schema change. With `true`, it reads the files again.
+- **The answer** has `queued` with the document IDs, and `skipped` with a `reason` for each document. Approved documents are always skipped.
+
+**Caution:** A waiting review is replaced by a new one. Corrections that someone saved as a draft are lost.
+
 ## Step 8: Send an older document to a new destination
 
 You need this step only if you use [destinations](./destinations). New approvals are sent to your destinations by themselves. A document that was approved before you added a destination is not. Send it with this request:
@@ -229,6 +254,34 @@ POST /api/v1/documents/{documentId}/export
 
 The user needs the `Review.Manage` permission, which only the Tenant Administrator role has. A destination that already has the document does not get it again. The answer is `409` when the document is not approved, or when there is nothing new to send.
 
+## Step 9: Show what happened to a document
+
+The history lists every step of a document, newest first: uploaded, read, reviewed and approved.
+
+```js
+export const getHistory = (documentId) => api('GET', `/documents/${documentId}/history`);
+```
+
+```json
+[
+  {
+    "eventType": "AutoApproved",
+    "description": "Auto Approved",
+    "category": "Workflow",
+    "user": "system",
+    "timestamp": "2026-12-30T10:29:20.5569373Z",
+    "fieldChanges": []
+  }
+]
+```
+
+- **`description`** is the text for your users.
+- **`category`** is `System`, `Workflow`, `Review`, `UserAction` or `Error`. To get only one, add it to the address: `/history?category=Error`.
+- **`user`** is `system` when no person did it. Otherwise, it is the ID of the user, or for some events the name. Only a Tenant Administrator can look up the name for an ID, with `GET /admin/users`. For other people, show "A user" instead of an ID.
+- **`fieldChanges`** lists corrected values, with `before` and `after`.
+
+**Check:** Open the history of a new invoice. The oldest event is **Document Uploaded**.
+
 ## If something goes wrong
 
 | You see | Cause and fix |
@@ -237,6 +290,7 @@ The user needs the `Review.Manage` permission, which only the Tenant Administrat
 | `400`, **Only PDF, PNG and JPEG files are supported** | Another file type, or the browser sent an unknown type for the file |
 | `403` on upload | The user does not have `Documents.Upload` |
 | `413` | The file is larger than 50 MB, or your web server has a lower limit. See [Connect your UI](./connect-your-ui#if-something-goes-wrong) |
+| `409`, **The type can only be changed while the document is in review** | See [Correct the document type](./review-screen#correct-the-document-type) |
 | Status `Failed` | Show `failureReason`, for example **Invalid or Corrupted Document** |
 | An approved document shows `NotExported` | No destination was set up when it was approved. This is normal if you read the data through the API. To send it later, see [Step 8](#step-8-send-an-older-document-to-a-new-destination) |
 

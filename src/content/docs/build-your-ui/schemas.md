@@ -260,6 +260,69 @@ To show what will happen before the user saves, send the same body to `POST /sch
 | `DELETE /schema-packages/{id}` | Removes your own schema from the list. `POST /schema-packages/{id}/restore` brings it back |
 | `POST /schema-packages/{id}/reset` | Sets a built-in schema back to how it was delivered. Built-in schemas cannot be deleted |
 
+## Check a schema for mistakes
+
+Ask the server to check a saved schema, for example before you use it for real documents. Nothing is changed. Add this to `schemas.js`:
+
+```js
+export const checkSchema = (id) => api('POST', `/schema-packages/${id}/validate`);
+```
+
+The answer has `isValid`, `errors` and `warnings`. The last two are lists of messages that you can show as they are. A schema with only warnings works.
+
+## Copy a schema
+
+A copy is a good start when an existing schema almost fits:
+
+```js
+export const copySchema = (id, name) =>
+  api('POST', `/schema-packages/${id}/duplicate`, { schemaName: name });
+```
+
+The answer is the new schema. Its ID is in `summary.id`.
+
+**Caution:** The copy is active at once and recognises the same documents as the original. Until you change it, documents of this type wait for review, because two schemas fit equally well. Turn the copy off first with `POST /schema-packages/{id}/disable`. Then change its fields and keywords, and turn it on again.
+
+## Export and import a schema
+
+Use this to move a schema from a test server to your live server. The export is a `.zip` file. Add `request` to the import at the top of `schemas.js`, then add the new functions:
+
+```js
+import { api, request } from './api.js';
+
+export async function exportSchema(id) {
+  const { fileName } = await api('GET', `/schema-packages/${id}/export`);
+  const response = await request('GET', `/schema-packages/${id}/export/download`);
+  const address = URL.createObjectURL(await response.blob());
+  const link = document.createElement('a');
+  link.href = address;
+  link.download = fileName;
+  link.click();
+  URL.revokeObjectURL(address);
+}
+
+function asForm(file) {
+  const form = new FormData();
+  form.append('file', file);
+  return form;
+}
+
+// Checks the file. Imports nothing.
+export const checkImport = (file) => api('POST', '/schema-packages/import/validate', asForm(file));
+
+export const importSchema = (file) => api('POST', '/schema-packages/import', asForm(file));
+```
+
+`file` comes from an `<input type="file" accept=".zip">`. Import in three steps:
+
+1. Call `checkImport` and show the answer. When `isValid` is `false`, show the `message` of each item in `errors` and stop.
+2. Show `package.schemaName`, `package.fieldCount` and the texts in `conflicts`. If the name is already used, the text in `conflicts` says which new name the schema gets, for example **Delivery Notes Copy**.
+3. When the user agrees, call `importSchema`. The ID of the new schema is in `package.summary.id`.
+
+An imported schema is turned off. Check its fields, then turn it on with `POST /schema-packages/{id}/enable`.
+
+**Check:** Export **Delivery Notes** and import the same file. The list shows a second schema named **Delivery Notes Copy** with the status `Disabled`. Delete it afterwards.
+
 ## If something goes wrong
 
 | You see | Cause and fix |
@@ -270,9 +333,11 @@ To show what will happen before the user saves, send the same body to `POST /sch
 | `409`, `BreakingChange` | Ask the user, then send the request with `X-Confirm-Breaking-Changes: true` |
 | `422`, `Duplicate field name: …` | Give each field its own name |
 | `422`, `Confidence threshold for … must be between 50 and 100` | Use a number from 50 to 100, or leave the value out |
+| `400`, **The file is not a valid package archive** | The file is not a `.zip` file from an export |
 | `400`, `Unsupported field data type` | Use one of the types from Step 2, in small letters |
 | `403` | The user is not a Schema Designer or Tenant Administrator, or the request deletes a built-in schema |
 | All values are right, but the document still waits for review | The score is too low. Name the fields like the labels on the document, and add a keyword. See Step 3 |
+| Documents wait for review after you copied a schema | The copy and the original fit equally well. Turn one of them off, or give them different fields and keywords |
 | The document gets another schema | Add a keyword that is only on this type of document |
 
 ## Next steps

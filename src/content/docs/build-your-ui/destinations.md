@@ -158,6 +158,19 @@ const settings = {
 
 For a column of a table, write the table first: `LineItems.Quantity`. This setting works the same way for SFTP.
 
+### Preview with a real document
+
+Show the user a real document while they choose the names. Add this to `destinations.js`:
+
+```js
+// Approved documents, newest first, up to 20 for each schema.
+export const listPreviewDocuments = () => api('GET', `${PATH}/preview-documents`);
+
+export const getPreview = (documentId) => api('GET', `${PATH}/preview-documents/${documentId}`);
+```
+
+Each item of the list has `documentId`, `fileName` and `schemaName`. The `payload` of `getPreview` holds the data with the names from the schema. Your `fieldMappings` are not applied to it, so apply them in your UI: rename a field that has a `name`, and leave out a field with `exclude`. The list is empty until the first document is approved.
+
 ## Step 4: Read and retry deliveries
 
 In the API, a delivery is called an **export**. Put this in a file named `deliveries.js`:
@@ -187,6 +200,24 @@ export const retryDelivery = (id) => api('POST', `/exports/${id}/retry`);
 
 - **`canRetry`** says whether to show a **Retry** button. It is `false` when the destination was deleted.
 - **The reason of a failure** is in the history, in the `detail` of the event `ExportFailed`, for example `ConnectorFailure: The endpoint answered 500.` The `failureReason` of `GET /exports/{id}` has only a short code. It also stays after a retry worked.
+
+### Show each try
+
+To help a user find out why a delivery failed, show every try. Add this to `deliveries.js`:
+
+```js
+export const getAttempts = async (id) => (await api('GET', `/exports/${id}/attempts`)).attempts;
+```
+
+| Value | Meaning |
+|---|---|
+| `attemptNumber` | 1 for the first try |
+| `result` | `Succeeded` or `Failed` |
+| `failureReason` | Why the try failed, for example `The endpoint answered 500.` |
+| `responseCode` | The status of a successful try, for example `200`. After a failure it can be `None`, so show `failureReason` instead |
+| `startedAt`, `durationMs` | When the try started, and how long it took in milliseconds |
+
+Each try also has `requestPayload`, the data that was sent, as text. It contains the values of the document, so show it only to people who may see them.
 
 For totals, such as how many deliveries worked, use `GET /exports/monitoring`. The totals are in `metrics`.
 
@@ -358,9 +389,45 @@ const settings = {
 
 - **Tables are created for you.** The first delivery creates the table `Invoices`. Each table of the schema gets its own table, for example `Invoices_LineItems`. The column `IdpDocumentId` connects the rows to the document.
 - **To use a table that you already have,** add `expectExisting: 'true'` next to `table`, and list every column in `columnMap`.
+- **To let the user choose a table from a list,** see [Choose a table from a list](#choose-a-table-from-a-list).
 - **The sample writes nothing.** For a database, `sendSample` only checks that the rows would fit.
 
 **Important:** A database destination is saved also when the connection does not work. Call `testDestination` before you save.
+
+### Choose a table from a list
+
+The server can read the tables and columns of the database. Add this to `destinations.js`:
+
+```js
+const askDatabase = (action, settings, schemaName) =>
+  api('POST', `${PATH}/database/${action}`, {
+    destinationType: 'SqlDatabase',
+    configurationJson: JSON.stringify(settings),
+    schemaName,
+  });
+
+// All tables: name, and managed (true when Bold IDP created the table).
+export const listTables = (settings) => askDatabase('tables', settings);
+
+// The table that schemaMappings names for this schema.
+export const inspectTable = async (settings, schemaName) => (await askDatabase('inspect', settings, schemaName)).main;
+```
+
+Use them in this order:
+
+1. The user enters the connection. Call `listTables(settings)` and show the names.
+2. The user chooses a table. Put its name in `schemaMappings`, then call `inspectTable(settings, 'Invoice Processing')`.
+3. Look at the answer:
+
+| Value | Meaning |
+|---|---|
+| `exists` | `false`: the first delivery creates the table |
+| `managed` | `false` for a table that exists: it is your own table. Add `expectExisting: 'true'` |
+| `columns` | The columns. Each has a `name`, a `type`, and `required` |
+
+A column with `required: true` must get a value. Connect a field to it in `columnMap`. Otherwise, the delivery fails.
+
+For a destination that is already saved, the password is not in the settings. Send its ID as `destinationId` in the same request, and the server uses the saved password.
 
 ## Send files with SFTP
 
@@ -415,6 +482,8 @@ Do not use these parts of the API. They do not work yet: `POST /integrations/des
 | **This server address is not allowed.** | The address is `localhost` or another address that is always refused. In Docker, use the service name, such as `receiver` |
 | `400` when you save a REST or SFTP destination | The server checks the connection first. The message says what failed |
 | `400`, **The address or user name changed…** | Ask the user for the password or token again |
+| `400`, **Could not list the tables. Check the connection.** | The server, the database name, the user or the password is wrong. `testDestination` tells you more |
+| `400`, **Table name is not valid.** | `schemaMappings` has no table for this schema. Choose a table first |
 | `409`, **A destination with this name already exists** | Choose another name |
 | `409`, **Same database already added in the destination…** | Two destinations would write to the same table. Choose another table or database |
 | `409`, `ExportNotRetryable` | The delivery did not fail, or its destination was deleted. Show the button only when `canRetry` is `true` |

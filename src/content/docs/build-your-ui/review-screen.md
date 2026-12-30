@@ -281,6 +281,55 @@ $('close').onclick = async () => {
 3. Enter `2026-12-01` and `Contoso Ltd`, then click **Approve**. You see **Approved.**
 4. Open another review in two browser tabs. The second tab shows who is working on it.
 
+## Choose the schema when several fit
+
+Sometimes two or more schemas fit a document almost equally well. Then `workspace.schemaChoice` has a value. Otherwise, it is `null`.
+
+```json
+{
+  "mustPick": true,
+  "candidates": [
+    { "schemaName": "Invoices EU", "documentType": "Invoice", "score": 77.5, "current": true },
+    { "schemaName": "Invoices US", "documentType": "Invoice", "score": 77.5, "current": false }
+  ]
+}
+```
+
+**Important:** When `mustPick` is `true`, the server refuses the approval until the person chose a schema. Show the `candidates` in a list, and turn off **Approve** until then.
+
+Add this to `review.js`:
+
+```js
+// Returns true when the server reads the document again with the new schema.
+export async function chooseSchema(schemaName) {
+  const answer = await api('POST', `/reviews/${review.id}/schema`, { schemaName, ...proof() });
+  if (answer.reprocessing) forgetReview(); // this review was replaced by a new one
+  else await closeReview();
+  return answer.reprocessing;
+}
+```
+
+Afterwards, go back to the list of reviews. The document is in the list again, after a few seconds when the schema changed. The person opens it and continues. Values that were not saved are lost, so ask for the schema first.
+
+## Correct the document type
+
+A person may see that the type is wrong, for example a purchase order that was read as an invoice. This needs the `Documents.Classify` permission. The roles Tenant Administrator, Processing Supervisor and Document Processor have it. Add this to `review.js`:
+
+```js
+export async function changeType(documentId, documentType, reason) {
+  await api('POST', `/documents/${documentId}/classification/override`, { documentType, reason });
+  forgetReview(); // the server replaces the review with a new one
+}
+```
+
+- **`documentType`** is the document type of an active schema, for example `Purchase Order`. It is not the name of the schema. A Tenant Administrator can get the types from `GET /schema-packages`. The other two roles may not read schemas, so keep a list of your types in your UI.
+- **What happens:** The server matches the text to the other schema and opens a new review. Go back to the list of reviews. The new review has another `reviewId`.
+- **The document is never approved automatically** after this. A person must check it.
+
+**Caution:** This request does not check the lock. If someone else is working on the review, they lose their changes. Offer it only to the person who holds the lock, inside the review screen.
+
+**Check:** Open the review of `invoice-missing-values.pdf` and call `changeType(documentId, 'Purchase Order', 'Wrong type')`. A few seconds later, the list shows the document with the type **Purchase Order**.
+
 ## Handle errors
 
 The helper gives you `error.status` and `error.details`:
@@ -297,11 +346,15 @@ The helper gives you `error.status` and `error.details`:
 | You see | Cause and fix |
 |---|---|
 | `409` on every approve | `rowVersion` is old. Use the one from the lock reply, or from the last saved draft |
+| `422`, **Two or more schemas fit this document…** | The person must choose first. See [Choose the schema when several fit](#choose-the-schema-when-several-fit) |
+| `422`, **This schema cannot be picked for this document** | Send a `schemaName` from `candidates`. For another type, see [Correct the document type](#correct-the-document-type) |
+| `400`, **There is no active schema for the type…** | Send the document type, not the name of the schema, and check that the schema is turned on |
+| `409`, **The type can only be changed while the document is in review** | The document is already approved, rejected or failed, or is still being processed |
 | `423` after a page reload, with the user's own name | The old lock was not released. Add the `pagehide` part of Step 5. Otherwise, wait 90 seconds |
 | The lock is lost while the person is typing | The heartbeat does not run, or always sends `userActive: false` |
 | `400`, **Validation Error** | The request has a field that the server does not know. Send only the fields shown here |
 
 ## Next steps
 
-- [Review documents through the API](../api/review-api): all review requests, also for assigning reviews and choosing the document type.
+- [Review documents through the API](../api/review-api): all review requests, also for assigning reviews.
 - [Users and passwords](../api/users-and-passwords): invite reviewers.
