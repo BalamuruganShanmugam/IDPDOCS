@@ -194,5 +194,5 @@ docker compose logs server | grep "0HNR6B60F1R8D:00000001"
 
 ## Next steps
 
-- [Errors and rate limits](../api/errors): the codes of the server, and the API for programs.
-- [Users and passwords through the API](../api/users-and-passwords)
+- [Upload and track documents](./documents): build the first screens.
+- [Review requests](../api/review-api#errors): the errors of a review.

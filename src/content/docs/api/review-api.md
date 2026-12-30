@@ -1,45 +1,60 @@
 ---
-title: "Review documents through the API"
-description: "List documents that need checking, correct fields, and approve or reject them without the web app."
+title: "Review requests"
+description: "Look up every review request: addresses, filters, fields, answers and errors."
 sidebar:
   badge:
     text: "New"
     variant: "success"
 ---
 
-When Bold IDP is not sure about a document, it sends it to **review**. A person checks it, fixes fields if needed, and approves or rejects it. These are the same requests the web app uses.
+Use this page to look up a review request. To build the screen step by step, with code, see [Build the review screen](../build-your-ui/review-screen).
 
-**Who can do it:** **Manual Review Operator**, **Processing Supervisor** or **Tenant Administrator**. Assigning reviews to other people needs Processing Supervisor or Tenant Administrator. Every request needs a sign-in token. See [Sign in for setup and review](./authentication#sign-in-for-setup-and-review).
+**Who can do it:** **Manual Review Operator**, **Processing Supervisor** or **Tenant Administrator**. Every request needs a [sign-in token](../build-your-ui/sign-in#sign-in-without-a-ui).
 
-## The steps
+## All requests
 
-1. List the reviews.
-2. Open one review (read its fields).
-3. Lock it, so nobody else changes it at the same time.
-4. Approve it (with any corrections) or reject it.
-5. Unlock it, if you stop without deciding.
+All addresses start with `/api/v1`.
 
-| Step | Request |
-|---|---|
-| List | `GET /api/v1/reviews` |
-| Open | `GET /api/v1/reviews/{reviewId}/workspace` |
-| Lock | `POST /api/v1/reviews/{reviewId}/lock` |
-| Keep the lock | `POST /api/v1/reviews/{reviewId}/lock/heartbeat` |
-| Save without deciding | `POST /api/v1/reviews/{reviewId}/draft` |
-| Approve | `POST /api/v1/reviews/{reviewId}/approve` |
-| Reject | `POST /api/v1/reviews/{reviewId}/reject` |
-| Unlock | `POST /api/v1/reviews/{reviewId}/unlock` |
+| Task | Request | Body |
+|---|---|---|
+| List reviews | `GET /reviews` | See [filters](#list-reviews) |
+| Count the reviews in the queue | `GET /reviews/stats` | |
+| Read one review with its fields | `GET /reviews/{reviewId}/workspace` | |
+| Lock | `POST /reviews/{reviewId}/lock` | Optional: `newSession` |
+| Keep the lock | `POST /reviews/{reviewId}/lock/heartbeat` | `sessionId`, `lockGeneration`, `userActive` |
+| Release the lock | `POST /reviews/{reviewId}/unlock` | `sessionId`, `reason` |
+| Save a draft | `POST /reviews/{reviewId}/draft` | Same as approve, without `overrideReason` |
+| Test the schema rules, save nothing | `POST /reviews/{reviewId}/validate` | `modifiedFields` |
+| Approve | `POST /reviews/{reviewId}/approve` | See [Approve](#approve) |
+| Reject | `POST /reviews/{reviewId}/reject` | `reason`, `notes`, `rowVersion`, `sessionId`, `lockGeneration` |
+| Choose between schemas that fit | `POST /reviews/{reviewId}/schema` | `schemaName`, `rowVersion`, `sessionId`, `lockGeneration` |
 
-## 1. List the reviews
+These requests need **Processing Supervisor** or **Tenant Administrator**:
+
+| Task | Request | Body |
+|---|---|---|
+| List people who can review | `GET /reviews/reviewers` | |
+| Give a review to a person | `POST /reviews/{reviewId}/assign` | `reviewerId`, `notes`, `rowVersion` |
+| Give it to someone else | `POST /reviews/{reviewId}/reassign` | `toReviewerId`, `reason`, `notes`, `rowVersion` |
+| See what happened to a review | `GET /reviews/{reviewId}/history` | |
+
+**Important:** Send only the fields shown. An unknown field gives `400 Validation Error`.
+
+## List reviews
 
 ```http
 GET /api/v1/reviews?status=NeedsReview&page=1&pageSize=10
 Authorization: Bearer <token>
 ```
 
-Optional filters: `status`, `reason`, `assignedTo`, `search`, `updatedFrom`, `updatedTo`, `sortBy` (`updatedAt`, `issueCount`, `confidence`, `documentName`) and `sortDirection`. `pageSize` can be up to 100.
-
-**Status values:** `NeedsReview`, `InReview`, `Approved`, `Rejected`, `Superseded`.
+| Filter | Values |
+|---|---|
+| `status` | `NeedsReview`, `InReview`, `Approved`, `Rejected`, `Superseded` |
+| `reason`, `assignedTo`, `search` | Optional text |
+| `updatedFrom`, `updatedTo` | Dates |
+| `sortBy` | `updatedAt`, `issueCount`, `confidence`, `documentName` |
+| `sortDirection` | `asc` or `desc` |
+| `page`, `pageSize` | `pageSize` can be up to 100 |
 
 **Response:**
 
@@ -65,55 +80,33 @@ Optional filters: `status`, `reason`, `assignedTo`, `search`, `updatedFrom`, `up
 }
 ```
 
-`confidence` here is a number from 0 to 1 (0.93 means 93%).
+`confidence` is a number from 0 to 1 here. `0.93` means 93%.
 
-## 2. Open a review
+## Read one review
 
-```http
-GET /api/v1/reviews/{reviewId}/workspace
-Authorization: Bearer <token>
-```
+`GET /reviews/{reviewId}/workspace` returns:
 
-The response has:
+| Part | Contents |
+|---|---|
+| `review` | The document, schema, status, reason and `rowVersion` |
+| `fields` | Each field with `fieldId`, `fieldName`, `fieldValue`, `confidence`, `validationStatus` and `required` |
+| `approval` | `canApprove`, and `blockers`: the fields that still stop the approval |
+| `summary` | How many fields are checked, missing and changed |
+| `schemaChoice` | The schemas to choose from, or `null`. See [Choose the schema when several fit](../build-your-ui/review-screen#choose-the-schema-when-several-fit) |
 
-- `review`: the document, schema, status and reason.
-- `fields`: each field with `fieldId`, `fieldName`, `fieldValue`, `confidence`, `validationStatus` and `required`.
-- `approval`: `canApprove`, and `blockers`, the fields that still stop approval.
-- `summary`: counts of checked, missing and changed fields.
+## Lock and unlock
 
-`review.rowVersion` shows the current version. It changes every time the review changes, so always send the **latest** one you received.
+| Value | Meaning |
+|---|---|
+| 90 seconds | The lock ends after this time without a heartbeat |
+| 30 seconds | How often to send the heartbeat |
+| 20 minutes | The lock ends after this time without activity (`userActive`) |
 
-## 3. Lock the review
+The lock reply has a new `rowVersion`, a `sessionId` and a `lockGeneration`. Send all three with the next requests.
 
-```http
-POST /api/v1/reviews/{reviewId}/lock
-Authorization: Bearer <token>
-Content-Type: application/json
+The `reason` of an unlock must be `exit`, `logout`, `pageClose` or `admin`. The answer is `204`, and the status goes back to `NeedsReview`.
 
-{ "newSession": true }
-```
-
-The body is optional.
-
-**Response:** who holds the lock, when it ends, a new `rowVersion`, a `sessionId` and a `lockGeneration`. The status becomes `InReview`.
-
-**Important:** Locking changes the `rowVersion`. Use the one from the lock reply, not the one from step 2. Send `sessionId` and `lockGeneration` with the next requests.
-
-- The lock lasts **90 seconds**. Keep it by calling heartbeat about every **30 seconds**:
-
-  ```http
-  POST /api/v1/reviews/{reviewId}/lock/heartbeat
-  Content-Type: application/json
-
-  { "sessionId": "…", "lockGeneration": 1, "userActive": true }
-  ```
-
-- After **20 minutes** with no activity, the lock is released.
-- If someone else holds the lock, you get `423 Review Locked`, with `lockedByName`.
-
-## 4a. Approve
-
-Send any corrected fields in `modifiedFields`. Use `"action": "Validate"` to confirm a value as it is, or `"Correct"` with a new value.
+## Approve
 
 ```http
 POST /api/v1/reviews/{reviewId}/approve
@@ -132,56 +125,16 @@ Content-Type: application/json
 }
 ```
 
-If you saved a draft first, use the `rowVersion` from the draft reply.
+**Response:** `200 OK` with `reviewStatus` and `documentStatus`. The server then sends the data to your destinations.
 
-**Response:** `200 OK` with `reviewStatus: "Approved"` and the new `documentStatus`. The data then goes to the document type's destinations.
-
-**Common errors:**
+## Errors
 
 | HTTP | Meaning | What to do |
 |---|---|---|
-| 409 | The review is not locked (status is still `NeedsReview`), or someone changed it since you read it. | Lock it first, then use the latest `rowVersion`. |
-| 422 `ReviewIncomplete` | Required fields are empty or not checked. | Fill the fields listed in `errors`, for example `fields[TotalAmount]`. |
-| 422 with `NotANumber` or `NotADate` in `errors` | A number field holds no number, or a date field no date. | Fix the values listed in `errors`. |
-| 422 `ValidationRulesFailed` | A schema rule fails. | Fix the values listed in `ruleIssues`, or (if allowed) send `overrideReason`. |
-| 423 | Someone else holds the lock. | Wait, or ask them to leave the review. |
-
-## 4b. Reject
-
-Only `reason` is needed. An empty reason gives `400 Validation Error`.
-
-```http
-POST /api/v1/reviews/{reviewId}/reject
-Authorization: Bearer <token>
-Content-Type: application/json
-
-{ "reason": "Not an invoice", "notes": "", "rowVersion": "…", "sessionId": "…", "lockGeneration": 1 }
-```
-
-## 5. Unlock
-
-If you stop without approving or rejecting:
-
-```http
-POST /api/v1/reviews/{reviewId}/unlock
-Content-Type: application/json
-
-{ "sessionId": "…", "reason": "exit" }
-```
-
-**Response:** `204`. The status goes back to `NeedsReview`. `reason` must be `exit`, `logout`, `pageClose` or `admin`.
-
-## More review requests
-
-| Request | What it does |
-|---|---|
-| `POST /api/v1/reviews/{reviewId}/draft` | Save corrections without deciding. Same body as approve, without `overrideReason`. |
-| `POST /api/v1/reviews/{reviewId}/validate` | Run the schema rules on unsaved changes. Saves nothing. |
-| `POST /api/v1/reviews/{reviewId}/schema` | Choose the schema when two or more fit almost equally well. Body: `schemaName`, `rowVersion`, `sessionId`, `lockGeneration`. See [Choose the schema when several fit](../build-your-ui/review-screen#choose-the-schema-when-several-fit). |
-| `GET /api/v1/reviews/stats` | Counts for the review queue. |
-| `GET /api/v1/reviews/{reviewId}/history` | What happened to the review. Needs Processing Supervisor or Tenant Administrator. |
-| `GET /api/v1/reviews/reviewers` | People a review can be assigned to. Needs Processing Supervisor or Tenant Administrator. |
-| `POST /api/v1/reviews/{reviewId}/assign` | Assign: `reviewerId`, `notes`, `rowVersion`. |
-| `POST /api/v1/reviews/{reviewId}/reassign` | Reassign: `toReviewerId`, `reason`, `notes`, `rowVersion`. |
-
-**Note:** Request bodies must contain only the fields shown. An unknown field gives `400 Validation Error`.
+| `400 Validation Error` | A field is wrong or unknown, or the reason for a rejection is empty | Send only the documented fields |
+| `404` | No review with this ID | Check the ID |
+| `409` | The review is not locked, was changed, or is already decided | Lock it, and send the newest `rowVersion` |
+| `422 ReviewIncomplete` | Required fields are empty or not checked | Fill the fields in `errors`, for example `fields[TotalAmount]` |
+| `422` with `NotANumber` or `NotADate` in `errors` | A number field holds no number, or a date field no date | Correct the values in `errors` |
+| `422 ValidationRulesFailed` | A rule of the schema fails | Correct the values in `ruleIssues`, or send `overrideReason` if the user may do so |
+| `423` | Someone else holds the lock. `lockedByName` has the name | Wait, or ask that person to leave the review |

@@ -7,18 +7,17 @@ sidebar:
     variant: "success"
 ---
 
-Use these requests when you run only the server image and have no web app. Every request here needs a sign-in token. See [Sign in for setup and review](./authentication#sign-in-for-setup-and-review).
+Use these requests to invite people and to manage their accounts from your own UI or a program. Requests for a Tenant Administrator need a [sign-in token](../build-your-ui/sign-in#sign-in-without-a-ui).
 
-| Task | Who can do it | Request |
-|---|---|---|
-| List users | Tenant Administrator | `GET /api/v1/admin/users` |
-| Invite a user | Tenant Administrator | `POST /api/v1/admin/users` |
-| Get an invitation link | Tenant Administrator | `POST /api/v1/admin/users/{id}/invitation-link` |
-| Check an invitation | Anyone with the link | `POST /api/v1/auth/invitations/inspect` |
-| Set a password from an invitation | Anyone with the link | `POST /api/v1/auth/invitations/accept` |
-| Ask for a password reset | Anyone | `POST /api/v1/auth/forgot-password` |
-| Reset a password | Anyone with the link | `POST /api/v1/auth/reset-password` |
-| Disable or enable a user | Tenant Administrator | `POST /api/v1/admin/users/{id}/disable` or `/enable` |
+The pages where a person chooses a password are in [Sign-in and permissions](../build-your-ui/sign-in#step-5-add-the-invitation-page), with code.
+
+| Task | Request |
+|---|---|
+| List users | `GET /api/v1/admin/users` |
+| Invite a user | `POST /api/v1/admin/users` |
+| Get an invitation link | `POST /api/v1/admin/users/{id}/invitation-link` |
+| Get a password reset link | `POST /api/v1/admin/users/{id}/password-reset-link` |
+| Disable or enable a user | `POST /api/v1/admin/users/{id}/disable` or `/enable` |
 
 ## Invite a user
 
@@ -62,7 +61,7 @@ To limit a role to some document types, set `"allSchemas": false` and list the s
 
 ## Get the invitation link yourself
 
-Use this when email is not set up, or the email did not arrive.
+Do this when email is not set up, or the email did not arrive.
 
 ```http
 POST /api/v1/admin/users/{id}/invitation-link
@@ -75,69 +74,34 @@ Authorization: Bearer <token>
 { "acceptUrl": "https://idp.example.com/accept-invitation?token=…", "expiresOn": "2027-01-04T09:00:00Z" }
 ```
 
-Send the link to the user in a safe way. The `token` value in the link is what the next two requests need.
+Send the link to the user in a safe way.
 
-**Note:** The link opens `/accept-invitation` at the address in `App__PublicUrl`. With your own UI, add that page: see [Connect your UI](../build-your-ui/connect-your-ui#step-4-add-the-two-pages-that-emails-link-to). Without a UI, take the `token` from the link and use the requests below.
+**Note:** The link opens `/accept-invitation` at the address in `App__PublicUrl`. With your own UI, [add that page](../build-your-ui/sign-in#step-5-add-the-invitation-page). Without a UI, take the `token` from the link and use the [requests without sign-in](#requests-without-sign-in).
 
-## Check an invitation
-
-No sign-in needed.
+## Get a password reset link yourself
 
 ```http
-POST /api/v1/auth/invitations/inspect
-Content-Type: application/json
-
-{ "token": "<token from the link>" }
+POST /api/v1/admin/users/{id}/password-reset-link
+Authorization: Bearer <token>
 ```
 
-**Response:** the invitation status, the user's name and email, and when it expires.
+The answer has the same form: `acceptUrl` and `expiresOn`. A reset link is valid for 24 hours.
 
-```json
-{ "status": "Valid", "name": "Priya Raman", "email": "priya@example.com", "expiresOn": "2027-01-04T09:00:00Z" }
-```
+## Requests without sign-in
 
-A wrong or used link gives `"status": "Invalid"` with empty name and email.
+Anyone with a valid link can use these. All are `POST` requests, and `token` is the value from the link.
 
-## Set a password from an invitation
+| Request | Body | Answer |
+|---|---|---|
+| `/api/v1/auth/invitations/inspect` | `token` | `status`, `name`, `email`, `expiresOn`. A wrong or used link has the status `Invalid`, without name and email |
+| `/api/v1/auth/invitations/accept` | `token`, `password`, `confirmPassword` | `email`. The user can now sign in |
+| `/api/v1/auth/forgot-password` | `email` | Always `202 Accepted`, so nobody can learn which emails exist |
+| `/api/v1/auth/password-reset/inspect` | `token` | Whether the link is still valid |
+| `/api/v1/auth/reset-password` | `token`, `password`, `confirmPassword` | `email` |
 
-No sign-in needed. After this, the user can sign in.
+A password needs at least 8 characters, with a letter and a number.
 
-```http
-POST /api/v1/auth/invitations/accept
-Content-Type: application/json
-
-{ "token": "<token from the link>", "password": "<new password>", "confirmPassword": "<new password>" }
-```
-
-**Password rule:** at least 8 characters, with a letter and a number.
-
-**Response:** `200 OK` with `{ "email": "priya@example.com" }`.
-
-**Common errors:** `400 InvitationInvalid`. The `detail` says why: the link is wrong, used or expired, `Passwords do not match.`, or the password breaks the rule. For a bad link, ask the administrator for a new one.
-
-## Forgotten passwords
-
-1. Ask for a reset. The answer is always `202 Accepted`, so nobody can learn which emails exist.
-
-   ```http
-   POST /api/v1/auth/forgot-password
-   Content-Type: application/json
-
-   { "email": "priya@example.com" }
-   ```
-
-2. Or, as Tenant Administrator, get the reset link yourself: `POST /api/v1/admin/users/{id}/password-reset-link`. It returns `{ "acceptUrl", "expiresOn" }`. A reset link is valid for 24 hours.
-3. Optional: check the link with `POST /api/v1/auth/password-reset/inspect` and `{ "token": "…" }`.
-4. Set the new password:
-
-   ```http
-   POST /api/v1/auth/reset-password
-   Content-Type: application/json
-
-   { "token": "<token from the link>", "password": "<new password>", "confirmPassword": "<new password>" }
-   ```
-
-   **Response:** `200 OK` with `{ "email": "…" }`. **Common error:** `400 PasswordResetInvalid`.
+**Common errors:** `400 InvitationInvalid` and `400 PasswordResetInvalid`. The `detail` says why: the link is wrong, used or expired, the passwords do not match, or the password breaks the rule. For a bad link, get a new one.
 
 ## Other user requests
 

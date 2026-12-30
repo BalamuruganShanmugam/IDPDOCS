@@ -238,10 +238,31 @@ The second page works like the invitation page in Step 5. To check the link firs
 
 **Important:** The server sends these emails only when an email server is set up. See [First administrator and email](../admin-guide/configuration#first-administrator-and-email). Without it, an administrator can get the links through the API. See [Users and passwords](../api/users-and-passwords#get-the-invitation-link-yourself).
 
+## Sign in without a UI
+
+To try requests before your UI exists, sign in with any HTTP tool:
+
+```http
+POST /api/v1/auth/login
+Content-Type: application/json
+
+{ "email": "admin@example.com", "password": "<password>" }
+```
+
+Take `accessToken` from the answer, and send it with every other request:
+
+```http
+Authorization: Bearer <accessToken>
+```
+
+The token works for 8 hours. A key for programs that lasts longer is planned.
+
 ## If something goes wrong
 
 | You see | Cause and fix |
 |---|---|
+| `400 LoginInvalid` | The email or password is missing |
+| `401 LoginFailed` | The email or password is wrong, or the user is disabled |
 | `401` on every request | The token is missing or wrong. The header must be `Authorization: Bearer <token>`, with one space |
 | `403` with an empty answer | The user is signed in but has no permission. Check the table in Step 4 |
 | `429` on sign-in | More than 20 sign-in or password requests in one minute from one address. If this happens to many people at once, check the `X-Forwarded-For` line in [Connect your UI](./connect-your-ui#option-a-one-address) |
@@ -249,6 +270,6 @@ The second page works like the invitation page in Step 5. To check the link firs
 
 ## Next steps
 
-- [Upload and track documents](./documents)
 - [Handle errors](./errors): what the helper gives you, and what to do with it.
+- [Upload and track documents](./documents)
 - [Users and passwords through the API](../api/users-and-passwords): invite people and give them roles.

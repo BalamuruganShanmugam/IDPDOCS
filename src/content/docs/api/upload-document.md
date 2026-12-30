@@ -3,7 +3,22 @@ title: "Upload a document"
 description: "Send one document, get its ID at once, and read the results when processing is done."
 ---
 
-## Request
+## Before you start
+
+- You have the endpoint and the API key of an API source. See [Before you start](./overview#before-you-start).
+- You have a PDF, JPG or PNG file.
+
+## Step 1: Send the file
+
+```bash
+curl -X POST "https://idp.example.com/api/v1/inbound/src_XXXXXXXXXXXXXXXXXXXXXXXX" \
+  -H "X-Api-Key: $BOLDIDP_API_KEY" \
+  -H "Idempotency-Key: INV-1001" \
+  -F "file=@invoice.pdf" \
+  -F "externalReference=INV-1001"
+```
+
+`Idempotency-Key` and `externalReference` are optional. The request looks like this:
 
 ```
 POST /api/v1/inbound/{sourceId}
@@ -16,21 +31,9 @@ file=@invoice.pdf
 externalReference=INV-1001          (optional)
 ```
 
-### Example with cURL
+For signed requests, and for examples in C#, Node.js and Python, see [API source endpoints](./api-source-endpoints).
 
-```bash
-curl -X POST "https://idp.example.com/api/v1/inbound/src_XXXXXXXXXXXXXXXXXXXXXXXX" \
-  -H "X-Api-Key: $BOLDIDP_API_KEY" \
-  -H "Idempotency-Key: INV-1001" \
-  -F "file=@invoice.pdf" \
-  -F "externalReference=INV-1001"
-```
-
-For a signed request, and examples in C#, Node.js and Python, see [API source endpoints](./api-source-endpoints).
-
-## Response
-
-`202 Accepted`. The document is queued for processing.
+The answer is `202 Accepted`. Save the `documentId`:
 
 ```json
 {
@@ -42,15 +45,9 @@ For a signed request, and examples in C#, Node.js and Python, see [API source en
 }
 ```
 
-## Idempotency
+## Step 2: Get the status and the values
 
-Send an `Idempotency-Key` so a retried request does not create a second document:
-
-- The same key with the same file(s) within 7 days returns the original response, with the header `Idempotent-Replay: true`.
-- The same key with different file(s) returns `409 IdempotencyConflict`.
-- After `503 ServiceUnavailable`, retry with the same key.
-
-## Get the status and the data
+Ask again every few seconds until the status is `Completed`, `Failed` or `Rejected`.
 
 ```bash
 curl "https://idp.example.com/api/v1/inbound/src_XXXXXXXXXXXXXXXXXXXXXXXX/documents/{documentId}" \
@@ -80,15 +77,38 @@ curl "https://idp.example.com/api/v1/inbound/src_XXXXXXXXXXXXXXXXXXXXXXXX/docume
 }
 ```
 
-`fields` is a list, one item per field.
+`fields` has one item for each value.
 
 | status | Meaning |
 |---|---|
-| `Queued` | Received, waiting to start. |
-| `Processing` | OCR, classification, extraction or validation is running. |
-| `InReview` | Waiting for or in human review. |
-| `Completed` | Approved; `fields` holds the extracted data. |
-| `Failed` | Processing failed; `failure.code` is `ProcessingFailed`. |
-| `Rejected` | A reviewer rejected it; `failure.code` is `RejectedInReview`. |
+| `Queued` | Received. It waits to start |
+| `Processing` | The server is reading the document |
+| `InReview` | A person must check it, or is checking it now |
+| `Completed` | Approved. Use the values in `fields` |
+| `Failed` | The server could not process it. `failure.code` is `ProcessingFailed` |
+| `Rejected` | A person rejected it. `failure.code` is `RejectedInReview` |
 
-**Tip:** Poll no more than every few seconds, and stop at `Completed`, `Failed` or `Rejected`. To have the data pushed to you instead, ask your administrator for a REST API [destination](../user-guide/integrations/destinations).
+**Tip:** Do you want Bold IDP to send the values to you instead? Ask your administrator for a REST API [destination](../user-guide/integrations/destinations).
+
+## Send again safely
+
+If the connection breaks, you may not know whether the file arrived. With an `Idempotency-Key`, you can send it again without creating a second document:
+
+- **Same key, same files, within 7 days:** you get the first answer again, with the header `Idempotent-Replay: true`.
+- **Same key, other files:** you get `409 IdempotencyConflict`.
+- **After `503 ServiceUnavailable`:** send again with the same key.
+
+## If something goes wrong
+
+| You see | Cause and fix |
+|---|---|
+| `400 FileMissing` | The form field must be named `file` |
+| `401` | See [Authentication](./authentication#if-something-goes-wrong) |
+| `415 UnsupportedFileType` | The file is not a PDF, JPG or PNG |
+
+[Errors and rate limits](./errors) has all codes.
+
+## Next steps
+
+- [Batch uploads](./batch-uploads): send several files at once.
+- [API source endpoints](./api-source-endpoints): copy complete examples in four languages.

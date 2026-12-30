@@ -33,6 +33,6 @@ You can use the Bold IDP server from your own code in two ways. Choose the one t
 
 | Section | Contents |
 |---|---|
-| **Build your own UI** | Connect your pages, sign people in, show documents, review them, and manage users and API sources |
-| **Send documents from a program** | API keys, uploads, batches, and changing keys |
-| **Reference** | Upload limits and error codes |
+| **Run the sample app** and **Sample applications** | A working example to try and copy from |
+| **Build your own UI** | Connect your pages and sign people in, build the document and review screens, build the setup screens, and go live |
+| **Send documents from a program** | API keys, uploads, limits, error codes, and changing keys |

@@ -15,7 +15,7 @@ You will build the screen where a person checks a document that the server was n
 - You have `api.js` from [Sign-in and permissions](./sign-in#step-1-create-a-helper-for-all-requests) and `viewer.js` from [Show the document and highlight fields](./show-document).
 - A document waits for review. Upload `invoice-missing-values.pdf` from the [sample app](./quick-start) to get one.
 
-This page explains how the screen works. For every request and field, see [Review documents through the API](../api/review-api).
+To look up a single request or field, see [Review requests](../api/review-api).
 
 ## How a review works
 
@@ -356,5 +356,5 @@ The helper gives you `error.status` and `error.details`:
 
 ## Next steps
 
-- [Review documents through the API](../api/review-api): all review requests, also for assigning reviews.
+- [Review requests](../api/review-api): look up all requests, also for assigning reviews.
 - [Users and passwords](../api/users-and-passwords): invite reviewers.

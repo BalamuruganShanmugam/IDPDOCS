@@ -112,10 +112,10 @@ The sample uses 8 requests. All addresses start with `/api/v1`. You can read the
 | Upload the file | `POST /documents/upload` | [Upload files](./documents#step-1-upload-files) |
 | Wait until it is read | `GET /documents/{documentId}/status` | [Update the status](./documents#step-4-update-the-status-by-itself) |
 | Show the values | `GET /documents/{documentId}/fields` | [Show the extracted fields](./documents#step-5-show-the-extracted-fields) |
-| Find the review | `GET /reviews?status=NeedsReview` | [Review documents](../api/review-api) |
-| Open the review | `GET /reviews/{reviewId}/workspace` | [Review documents](../api/review-api) |
-| Reserve it for one person | `POST /reviews/{reviewId}/lock` | [Review documents](../api/review-api) |
-| Approve it | `POST /reviews/{reviewId}/approve` | [Review documents](../api/review-api) |
+| Find the review | `GET /reviews?status=NeedsReview` | [Show the waiting reviews](./review-screen#step-1-show-the-waiting-reviews) |
+| Open the review | `GET /reviews/{reviewId}/workspace` | [Open and lock a review](./review-screen#step-2-open-and-lock-a-review) |
+| Reserve it for one person | `POST /reviews/{reviewId}/lock` | [Open and lock a review](./review-screen#step-2-open-and-lock-a-review) |
+| Approve it | `POST /reviews/{reviewId}/approve` | [Save, approve and reject](./review-screen#step-4-save-approve-and-reject) |
 
 The four review requests are used only for the unclear invoice.
 

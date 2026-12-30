@@ -3,9 +3,11 @@ title: "Batch uploads"
 description: "Send up to 20 files in one request."
 ---
 
-## Request
+You can send up to 20 files in one request. Each file becomes its own document.
 
-Repeat the `file` form field, up to 20 times. Each file becomes its own document. The optional `externalReference` and `Idempotency-Key` apply to the whole request.
+## Send the files
+
+Repeat the `file` form field for each file. `externalReference` and `Idempotency-Key` are optional, and are for the whole request.
 
 ```bash
 curl -X POST "https://idp.example.com/api/v1/inbound/src_XXXXXXXXXXXXXXXXXXXXXXXX" \
@@ -16,9 +18,9 @@ curl -X POST "https://idp.example.com/api/v1/inbound/src_XXXXXXXXXXXXXXXXXXXXXXX
   -F "externalReference=BATCH-2026-12-17-01"
 ```
 
-## Response
+## Read the answer
 
-`202 Accepted` with one item per file:
+The answer is `202 Accepted`, with one item for each file:
 
 ```json
 {
@@ -34,6 +36,8 @@ curl -X POST "https://idp.example.com/api/v1/inbound/src_XXXXXXXXXXXXXXXXXXXXXXX
 
 ## All or nothing
 
-Every file is checked before any is stored. If one file is too large, of the wrong type, unreadable or over the page limit, the whole request is refused with the matching error, and no document is created. Fix or remove that file and send the request again.
+The server checks all files before it saves any. If one file is not accepted, it refuses the whole request, and creates no document. The error says which rule failed. Correct or remove that file, then send the request again.
 
-**Note:** ZIP archives are not accepted. Send the files themselves.
+**Note:** ZIP files are not accepted.
+
+To get the status and values of each document, see [Upload a document](./upload-document#step-2-get-the-status-and-the-values).

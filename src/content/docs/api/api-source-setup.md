@@ -9,7 +9,7 @@ sidebar:
 
 An **API source** gives an application its own upload endpoint and API key. Normally an administrator creates it in **Integrations › REST API**. With the server image alone, use these requests.
 
-**Who can do it:** reading needs a role with access to Integrations. Creating and changing needs **Schema Designer** or **Tenant Administrator**. Every request needs a sign-in token. See [Sign in for setup and review](./authentication#sign-in-for-setup-and-review).
+**Who can do it:** reading needs a role with access to Integrations. Creating and changing needs **Schema Designer** or **Tenant Administrator**. Every request needs a [sign-in token](../build-your-ui/sign-in#sign-in-without-a-ui).
 
 | Task | Request |
 |---|---|

@@ -75,21 +75,36 @@
         "label": "Build your own UI",
         "items": [
           "build-your-ui/overview",
-          "build-your-ui/connect-your-ui",
-          "build-your-ui/sign-in",
-          "build-your-ui/documents",
-          "build-your-ui/show-document",
-          "build-your-ui/review-screen",
-          "build-your-ui/schemas",
-          "build-your-ui/destinations",
-          "build-your-ui/errors",
-          "build-your-ui/ai-and-variables",
-          "build-your-ui/sources",
-          "build-your-ui/dashboards",
-          "build-your-ui/go-live",
-          "api/review-api",
-          "api/users-and-passwords",
-          "api/api-source-setup"
+          {
+            "label": "Connect and sign in",
+            "items": [
+              "build-your-ui/connect-your-ui",
+              "build-your-ui/sign-in",
+              "build-your-ui/errors"
+            ]
+          },
+          {
+            "label": "Document screens",
+            "items": [
+              "build-your-ui/documents",
+              "build-your-ui/show-document",
+              "build-your-ui/review-screen",
+              "api/review-api"
+            ]
+          },
+          {
+            "label": "Setup screens",
+            "items": [
+              "build-your-ui/schemas",
+              "build-your-ui/destinations",
+              "build-your-ui/sources",
+              "build-your-ui/ai-and-variables",
+              "api/users-and-passwords",
+              "api/api-source-setup",
+              "build-your-ui/dashboards"
+            ]
+          },
+          "build-your-ui/go-live"
         ]
       },
       {
@@ -100,14 +115,9 @@
           "api/upload-document",
           "api/batch-uploads",
           "api/api-source-endpoints",
-          "api/rotate-revoke"
-        ]
-      },
-      {
-        "label": "Reference",
-        "items": [
           "api/upload-policy",
-          "api/errors"
+          "api/errors",
+          "api/rotate-revoke"
         ]
       }
     ]

@@ -20,18 +20,7 @@ All samples are in one repository: [bold-idp-samples](https://github.com/Balamur
 
 ## Run a sample
 
-[Run the sample app](./quick-start) explains every step. In short:
-
-1. Get the files:
-
-   ```bash
-   git clone https://github.com/BalamuruganShanmugam/bold-idp-samples.git
-   cd bold-idp-samples/01-quickstart
-   ```
-
-2. Copy `.env.example` to `.env` and fill it in.
-3. Run `docker compose up`.
-4. Open `http://localhost:3000`.
+[Run the sample app](./quick-start) shows every step. You need Docker and the Bold IDP server image.
 
 ## What is in 01-quickstart
 

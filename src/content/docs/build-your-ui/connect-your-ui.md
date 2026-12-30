@@ -146,7 +146,7 @@ Invitation and password reset emails open these addresses in your UI. Add a page
 | `/accept-invitation?token=…` | Asks a new user to choose a password | `POST /api/v1/auth/invitations/accept` |
 | `/reset-password?token=…` | Asks for a new password | `POST /api/v1/auth/reset-password` |
 
-Read `token` from the address and send it with the new password. [Users and passwords](../api/users-and-passwords) shows both requests.
+Read `token` from the address and send it with the new password. [Sign-in and permissions](./sign-in#step-5-add-the-invitation-page) has the code for both pages.
 
 ## Step 5: Use HTTPS in production
 
@@ -186,6 +186,4 @@ With option A, do not open port 8080 of the Bold IDP server to the internet. Onl
 
 - [Sign-in and permissions in your UI](./sign-in)
 - [Upload and track documents](./documents)
-- [Users and passwords through the API](../api/users-and-passwords)
-- [Review documents through the API](../api/review-api)
 - [Security](../admin-guide/security)

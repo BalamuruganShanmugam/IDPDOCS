@@ -74,8 +74,6 @@ A new server already has 8 schemas, including Invoice, so you do not have to cre
 
 Your UI can use every operation that the Bold IDP web app uses. To browse them, open `/swagger` on the server, for example `http://localhost:8080/swagger`. The sample app keeps this port closed. [Connect your UI](./connect-your-ui#before-you-start) shows how to open it.
 
-To create your own document types, see [Set up schemas](./schemas). To send approved documents to your own systems, see [Set up destinations and follow deliveries](./destinations). To fetch documents from a mailbox or an SFTP server, see [Set up email and SFTP sources](./sources).
-
 **Important:** These operations also appear in Swagger, but they return sample data and are not supported. Do not use them.
 
 | Not supported | Use instead |
@@ -87,14 +85,32 @@ To create your own document types, see [Set up schemas](./schemas). To send appr
 
 ## Next steps
 
-1. [Run the sample app](./quick-start): see the server work.
-2. [Connect your UI](./connect-your-ui): use your own pages and address.
-3. [Sign-in and permissions](./sign-in): let people sign in.
+Follow the pages in this order. The menu has the same groups.
+
+**Connect and sign in**
+
+1. [Connect your UI](./connect-your-ui): use your own pages and address.
+2. [Sign-in and permissions](./sign-in): let people sign in.
+3. [Handle errors](./errors): show clear messages.
+
+**Document screens**
+
 4. [Upload and track documents](./documents): build the document screens.
 5. [Show the document and highlight fields](./show-document): let people compare the values with the file.
 6. [Build the review screen](./review-screen): let people correct, approve and reject.
-7. [Users and passwords](../api/users-and-passwords): invite people and give them roles.
-8. [Build dashboard and monitoring screens](./dashboards): see how many documents wait and what failed.
-9. [Go-live checklist](./go-live): get ready for real work.
+
+**Setup screens** (build only the ones you need)
+
+- [Set up schemas](./schemas): create your own document types.
+- [Set up destinations](./destinations): send approved documents to your systems.
+- [Set up email and SFTP sources](./sources): fetch documents by themselves.
+- [Set up AI and environment variables](./ai-and-variables): connect an AI service and save secrets.
+- [Users and passwords](../api/users-and-passwords): invite people and give them roles.
+- [API sources](../api/api-source-setup): let other programs send documents.
+- [Dashboard and monitoring](./dashboards): see how many documents wait and what failed.
+
+**Before real use**
+
+- [Go-live checklist](./go-live): get ready for real work.
 
 To copy from working code, see [Sample applications](./samples).

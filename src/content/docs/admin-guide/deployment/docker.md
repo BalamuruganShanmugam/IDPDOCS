@@ -60,7 +60,7 @@ You can skip Step 3 and use your own UI, or only the API. For a first try with a
 
 1. Start the server as in Step 2. Set `App__PublicUrl` to the address of your own UI.
 2. Connect your UI to the server. See [Connect your UI](../../build-your-ui/connect-your-ui).
-3. Sign in with the first administrator through the API. See [Sign in for setup and review](../../api/authentication#sign-in-for-setup-and-review).
+3. Sign in with the first administrator through the API. See [Sign in without a UI](../../build-your-ui/sign-in#sign-in-without-a-ui).
 4. Invite users and create API sources through the API. See [Users and passwords through the API](../../api/users-and-passwords) and [Set up an API source through the API](../../api/api-source-setup).
 
 **Note:** Invitation and reset emails open `/accept-invitation` and `/reset-password` at the address in `App__PublicUrl`. Add these two pages to your UI. Without a UI, take the `token` from the link and use the API.

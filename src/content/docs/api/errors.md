@@ -7,9 +7,11 @@ sidebar:
     variant: "note"
 ---
 
+These are the errors of the API for programs, which use an API key. For the errors in your own UI, see [Handle errors](../build-your-ui/errors).
+
 ## Error format
 
-Errors use `application/problem+json`. Use the `code` value in your logic; the `detail` text is for people.
+Use the `code` in your program. The `detail` text is for people, and can change.
 
 ```json
 {
@@ -44,34 +46,15 @@ Errors use `application/problem+json`. Use the `code` value in your logic; the `
 | 429 | `RateLimited` | Too many requests, or blocked after failed authentications. | Wait for `Retry-After` seconds. |
 | 503 | `ServiceUnavailable` | The document could not be stored. | Retry later with the same Idempotency-Key. |
 
-## Errors from setup and review requests
+## Which requests to send again
 
-Most of these requests also answer with `application/problem+json`. Here the code is in `title` (there is no separate `code` field). Some answer in another format. [Handle errors](../build-your-ui/errors) lists all formats and has a helper for them.
+| Error | What to do |
+|---|---|
+| `429` | Wait for the seconds in `Retry-After`, then send again |
+| `503` | Wait a short time, then send again. Wait longer after each failure |
+| Other `4xx` | Correct the request first. The same request fails again |
 
-| HTTP | code or title | Cause | What to do |
-|---|---|---|---|
-| 400 | `LoginInvalid` | Email or password missing. | Send both. |
-| 401 | `LoginFailed` | Wrong email or password, or the user is disabled. | Check the details. |
-| 401 | Empty answer, or `NotSignedIn` | No token, the token expired after 8 hours, or the user was disabled. | Sign in again. |
-| 403 | Empty answer | The user's role does not allow this. | Use a user with the right role. |
-| 400 | `InvitationInvalid` | Invitation link wrong, used or expired, or a bad password. | Get a new link. |
-| 400 | `PasswordResetInvalid` | Reset link wrong, used or expired, or a bad password. | Ask for a new reset. |
-| 400 | `UserInvalid` | A user field is missing or wrong, or the email is already used. | Read `errors` and fix the field. |
-| 404 | `UserNotFound` | No user with that ID. | Check the ID. |
-| 409 | `UserConflict` | For example, resending an invitation to a user who is already active. | Check the user's status. |
-| 400 | Validation Error | A review request field is wrong, or the body has an unknown field. | Send only the documented fields. |
-| 404 | Not Found | No review with that ID. | Check the ID. |
-| 409 | State Conflict | The review is not locked, changed since you read it, or is already decided. | Lock it and use the latest `rowVersion`. |
-| 422 | `ReviewIncomplete` | Required fields are empty or not checked. | Fix the fields in `errors`. |
-| 422 | `ValidationRulesFailed` | A schema rule fails. | Fix the value. |
-| 423 | Review Locked | Someone else holds the lock. | Wait, then try again. |
-| 429 | Empty answer | More than 20 sign-in, invitation or password requests in one minute from one address. There is no `Retry-After`. | Wait one minute. |
+- Use the same `Idempotency-Key` each time, so that nothing is imported twice.
+- After 20 requests with a wrong key or signature in 5 minutes, the server blocks you for 15 minutes. Correct it before you try again.
 
-## Retrying
-
-- Retry `429` after the `Retry-After` seconds, and `503` after a short wait, with exponential back-off.
-- Always retry with the same `Idempotency-Key`, so nothing is imported twice.
-- Do not retry `4xx` errors other than `429` without changing the request.
-- Repeated authentication failures (20 in 5 minutes by default) block the caller for 15 minutes, so fix credentials before retrying.
-
-Rejected requests appear in the API source's **Requests** list and in the audit log, which helps administrators find the cause.
+An administrator sees refused requests in the **Requests** list of the API source and in the audit log.

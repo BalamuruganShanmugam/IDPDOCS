@@ -3,23 +3,29 @@ title: "Rotate and revoke credentials"
 description: "Change an API key or HMAC secret without stopping uploads."
 ---
 
+Change a key from time to time, and at once when someone else may have seen it. An administrator does this in **Integrations › REST API**. To do it with requests, see [Set up an API source through the API](./api-source-setup#get-a-new-api-key).
+
 ![If a key may have leaked, regenerate with grace None; otherwise regenerate with a grace period, deploy the new value, then revoke the old one.](../../../assets/flow-rotate.svg)
 
-## Rotate without downtime
+## Change a key without stopping uploads
 
-1. An administrator opens the API source and clicks **Regenerate** for the API key or the HMAC secret.
-2. They choose how long the old value keeps working: **None**, **1 hour**, **24 hours** (default) or **7 days**.
-3. The new value is shown once. Store it in your sending system's secret store and deploy.
-4. Once your system uses the new value, the administrator can click **Revoke now** to end the old value early.
+The old and the new key both work for some time. You use this time to update your program.
 
-During the grace period, both the old and the new value are accepted.
+1. The administrator opens the API source and clicks **Regenerate** for the API key or the HMAC secret.
+2. They choose how long the old value still works: **None**, **1 hour**, **24 hours** (default) or **7 days**.
+3. They copy the new value. It is shown only once.
+4. You save the new value where your program reads it, and restart the program if needed.
+5. Send a test document. When it works, the administrator can click **Revoke now** to end the old value early.
 
-## Stop access at once
+## A key may have leaked
 
-| Action | Effect on callers |
+1. Click **Regenerate** and choose **None**. The old value stops working at once.
+2. Give the new value to your program. Until then, its uploads fail.
+3. Look at the **Requests** list of the source and at the audit log. Check for requests that are not yours.
+
+## Stop a source
+
+| Action | What happens |
 |---|---|
-| Regenerate with grace **None** | The old value stops working immediately. |
-| **Disable** the source | Every request gets `403 SourceDisabled` until it is enabled again. |
-| **Delete source** | The key and secret are revoked at once. Documents already received are kept. |
-
-**Important:** If a key or secret may have leaked, regenerate it with grace **None**, then check the source's **Requests** list and the audit log for unexpected callers.
+| **Disable** | Every request gets `403 SourceDisabled` until the source is enabled again |
+| **Delete source** | The key and the secret stop working at once. Documents that were already received stay |
