@@ -487,7 +487,7 @@ Do not use these parts of the API. They do not work yet: `POST /integrations/des
 | `409`, **A destination with this name already exists** | Choose another name |
 | `409`, **Same database already added in the destination…** | Two destinations would write to the same table. Choose another table or database |
 | `409`, `ExportNotRetryable` | The delivery did not fail, or its destination was deleted. Show the button only when `canRetry` is `true` |
-| `500` when you change a destination | Someone else changed it after you read it. Load the list again, then repeat the change |
+| `409`, **Someone else changed this destination…** | It was changed after you read it. Load the list again, then repeat the change |
 | A document is approved, but has no delivery | There was no destination when it was approved. See **Older documents** above |
 | A delivery stays **Waiting** | The destination is paused |
 | `403` | The user lacks a permission. See [Before you start](#before-you-start) |

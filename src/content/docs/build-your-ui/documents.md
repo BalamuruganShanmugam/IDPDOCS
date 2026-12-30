@@ -110,7 +110,7 @@ Show `documentStatus` in words that your users understand:
 | `ReviewRequired` | Needs review | Open the review |
 | `Ready` | Finishing | Wait |
 | `Completed` | Approved | Use the data |
-| `Rejected` | Rejected | Process it again, or delete it |
+| `Rejected` | Rejected | Upload the file again, or delete it. It cannot be processed again |
 | `Failed` | Could not be read | Read `failureReason`, then upload a better file |
 | `Archived` | Archived | Look only |
 
@@ -236,7 +236,7 @@ export const reprocessMany = (target, readAgain = false) =>
 
 - **Ask first.** Call `countForReprocess` and show the number, for example "Process 12 documents again?"
 - **`readAgain`:** With `false`, the server uses the text that it already has. This is faster and enough after a schema change. With `true`, it reads the files again.
-- **The answer** has `queued` with the document IDs, and `skipped` with a `reason` for each document. Approved documents are always skipped, and so are documents that another person is reviewing. The number from `countForReprocess` still includes the ones in review, so show how many were skipped.
+- **The answer** has `queued` with the document IDs, and `skipped` with a `reason` for each document. Approved and rejected documents are always skipped, and so are documents that another person is reviewing. The number from `countForReprocess` still includes the ones in review, so show how many were skipped.
 
 **Caution:** A waiting review is replaced by a new one. Corrections that were saved as a draft are lost. If the user who sends the request is reviewing one of the documents, their own corrections are lost too.
 
