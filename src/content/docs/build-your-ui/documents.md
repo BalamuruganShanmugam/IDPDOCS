@@ -66,8 +66,10 @@ The server answers at once and reads the document in the background.
 export async function listDocuments({ page = 1, status = '', search = '' } = {}) {
   const pageSize = 20;
   const query = new URLSearchParams({ page, pageSize, status, search });
-  const { data } = await api('GET', `/documents?${query}`);
-  return { documents: data, mayHaveMore: data.length === pageSize };
+  const response = await request('GET', `/documents?${query}`);
+  const { data } = await response.json();
+  const total = Number(response.headers.get('X-Total-Count'));
+  return { documents: data, total, pages: Math.ceil(total / pageSize) };
 }
 ```
 
@@ -95,7 +97,7 @@ You can filter the list. An empty filter is ignored.
 | `from`, `to` | `2026-12-01` | Uploaded in this period |
 | `page`, `pageSize` | `1`, `20` | One page. At most 200 per page |
 
-**Note:** The answer does not contain the total number of documents. Show **Next** when the page is full, as `mayHaveMore` does.
+**Page numbers:** the header `X-Total-Count` holds the number of all documents that match the filters, on all pages. The code uses it to calculate `pages`. Show **Next** while `page` is smaller than `pages`.
 
 **Important:** Always send both `page` and `pageSize`. Without them, the server returns every document.
 

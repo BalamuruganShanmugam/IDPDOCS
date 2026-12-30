@@ -32,12 +32,12 @@ If you write your own helper, for example in another language, it must handle th
 |---|---|
 | `{ "title", "status", "detail", "errors" }` | Most errors. `detail` is the text for people. It can be missing |
 | `{ "error" }` | Destinations, and some document requests |
-| `{ "succeeded": false, "message", "errors" }` | A refused upload |
+| `{ "succeeded": false, "message", "errors" }` | A refused upload, and an unknown document |
 | `{ "Succeeded": false, "Message", "Errors" }` | Status `500`, and some `409` answers. The names start with a **capital letter** |
 | Plain text | An upload without a file |
 | Empty | Status `401`, `403`, `405` and `429`, and an unknown address |
 
-**Important:** `GET /documents/{id}` answers `200` also when the document does not exist. The answer then has `"succeeded": false`. The helper turns this into a `404` error.
+**Note:** A few requests, such as `GET /documents/{id}/ocr`, answer `200` with `"succeeded": false` when they cannot help. The helper turns this into a `404` error.
 
 ## Step 2: Show the error next to its input
 

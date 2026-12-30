@@ -59,7 +59,7 @@ export async function api(method, path, body, extraHeaders) {
   const response = await request(method, path, body, extraHeaders);
   const text = await response.text();
   const answer = text ? JSON.parse(text) : null;
-  // An unknown document answers 200 with "succeeded": false and a message.
+  // A few requests answer 200 with "succeeded": false and a message.
   // A failed connection test has no message: it is a normal answer.
   if (answer?.succeeded === false && answer.message) throw makeError(answer.message, 404, answer);
   return answer;

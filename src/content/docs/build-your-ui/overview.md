@@ -74,15 +74,6 @@ A new server already has 8 schemas, including Invoice, so you do not have to cre
 
 Your UI can use every operation that the Bold IDP web app uses. To browse them, open `/swagger` on the server, for example `http://localhost:8080/swagger`.
 
-**Important:** These operations also appear in Swagger, but they return sample data and are not supported. Do not use them.
-
-| Not supported | Use instead |
-|---|---|
-| `/api/v1/review/queue`, `/review/workbench`, `/review/approvals` | `/api/v1/reviews` |
-| `/api/v1/processing/ocr`, `/processing/extraction`, `/processing/stages` | `/api/v1/documents/{id}/status` and `/documents/{id}/fields` |
-| `/api/v1/tenants/…` | `/api/v1/auth/session` |
-| `/api/v1/admin/summary`, `/admin/health` | `/health/ready` |
-
 ## Where the server runs
 
 | When | How |
